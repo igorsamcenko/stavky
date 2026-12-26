@@ -119,12 +119,12 @@ test('лінію 2,5 Pinnacle бере з додаткових тоталів',a
 const extra=book('pinnacle',2.1,1.8);extra.markets[0].key='alternate_totals';extra.markets[0].outcomes.push({name:'Over',price:1.5,point:1.5},{name:'Under',price:2.6,point:1.5})
 const p=await live(u=>u.includes('/events/')?reply({...event(),bookmakers:[extra]}):reply([event({bookmakers:[...many,book('pinnacle',2.4,1.6,2.75)]})]))
 assert.match(p.calls[1].u,/soccer_belgium_first_div\/events\/e1\/odds\?bookmakers=pinnacle&markets=alternate_totals&/);assert.match(p.list,/Ціна Pinnacle 2,10/);assert.equal(p.calls.length,2)
-for(const r of [()=>reply({error_code:'INVALID_MARKET'},{status:422}),()=>{throw new TypeError('x')},()=>reply({...event(),bookmakers:[]})])assert.match((await live(alt(r))).list,/Середня інших контор \(3\)/)})
+for(const r of [()=>reply({error_code:'INVALID_MARKET'},{status:422}),()=>{throw new TypeError('x')},()=>reply({...event(),bookmakers:[]})])assert.match((await live(alt(r))).list,/середня інших контор \(3\)/)})
 test('без Pinnacle мінімум рахує середня ціна інших контор',async()=>{
 const p=await live(alt(()=>reply({...event(),bookmakers:[]},{cost:'0'})))
 // середня частка «більше»: 1/2/(1/2+1/1.9), 1/1.95/(1/1.95+1/1.87), 1/1.98/(1/1.98+1/1.85)
 const m=[[2,1.9],[1.95,1.87],[1.98,1.85]].reduce((s,[a,b])=>s+1/a/(1/a+1/b),0)/3,floor=Math.ceil(101/m)/100
-assert.match(p.list,new RegExp('від '+floor.toFixed(2).replace('.',',')));assert.match(p.list,/Середня ціна 1,98/);assert.match(p.list,/Середня інших контор \(3\) · 18:00/);assert.equal(p.prices,'');assert.match(p.text,/лишилося кредитів: 487/)
+assert.match(p.list,new RegExp('від '+floor.toFixed(2).replace('.',',')));assert.match(p.list,/Середня ціна 1,98/);assert.match(p.list,/середня інших контор \(3\) · 18:00/);assert.equal(p.prices,'');assert.match(p.text,/лишилося кредитів: 487/)
 assert.match(p.calls[0].u,/soccer_belgium_first_div\/odds\/\?regions=eu&markets=totals&/)
 assert.match(p.calls[0].u,/commenceTimeFrom=2026-12-27T05:30:00Z&commenceTimeTo=2026-12-28T05:30:00Z$/)
 p.tabs[2].onclick();assert.match(p.E.list.innerHTML,/1,75/);assert.doesNotMatch(p.E.list.innerHTML,/Свіжа/);assert.equal(p.E.live.hidden,true)})

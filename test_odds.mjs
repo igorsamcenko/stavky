@@ -9,9 +9,9 @@ const pick=(o={})=>({id:'a',key:'>2.5',div:'B1',home:'Gent',away:'Antwerp',start
 const book=(key,over,under,point=2.5,kind='totals')=>({key,markets:[{key:kind,last_update:'2026-12-26T18:43:00Z',outcomes:[{name:'Over',price:over,point},{name:'Under',price:under,point}]}]})
 const event=(o={})=>({id:'e1',commence_time:'2026-12-27T17:30:00Z',home_team:'KAA Gent',away_team:'Royal Antwerp',bookmakers:[book('pinnacle',2,1.9)],...o})
 const reply=(body,{status=200,left='480',cost='1'}={})=>({ok:status<300,status,headers:{get:h=>({'x-requests-remaining':left,'x-requests-last':cost})[h]??null},json:async()=>body})
-async function run(picks,server,{previous,now=NOW,key=KEY}={}){
+async function run(picks,server,{previous,now=NOW,key=KEY,spend}={}){
 const board={picks:structuredClone(picks),history:[{id:'a',odds:1.75}]},calls=[],out=[]
-const changed=await update(board,previous,{key,now,log:s=>out.push(s),fetch:async(u,o)=>{calls.push({u,o});return server(u)}})
+const changed=await update(board,previous,{key,now,spend,log:s=>out.push(s),fetch:async(u,o)=>{calls.push({u,o});return server(u)}})
 assert.ok(!JSON.stringify(board).includes(KEY)&&!out.join().includes(KEY)&&calls.every(c=>!c.u.includes(KEY)))
 return {board,calls,out:out.join('\n'),changed,live:board.picks.map(x=>x.live)}}
 
@@ -51,7 +51,7 @@ assert.deepEqual(r.live.map(l=>l.why),['league','match'])})
 test('ключ доступний одному кроку й не запускається для чужих змін',()=>{
 const y=readFileSync(new URL('./.github/workflows/scan.yml',import.meta.url),'utf8')
 assert.equal(y.split('\n').filter(l=>l.includes('secrets.')).length,1);assert.ok(!/pull_request/.test(y))
-assert.match(y,/ODDS_API_KEY: \$\{\{ secrets\.STAVKY \|\| secrets\.ODDS_API_KEY \}\}\n\s+run: node odds\.mjs/)})
+assert.match(y,/ODDS_API_KEY: \$\{\{ secrets\.STAVKY \|\| secrets\.ODDS_API_KEY \}\}\n\s+RUN_EVENT: .*\n\s+run: node odds\.mjs/)})
 test('порожня відповідь не стирає ціну, якій менше доби',async()=>{
 const live={at:NOW-5*HOUR,n:9,pin:true,odds:2,best:2,market:.5,floor:2.02}
 for(const server of [()=>reply([]),()=>reply([event({bookmakers:[]})]),()=>reply({error_code:'UNKNOWN_SPORT'},{status:404})]){
@@ -61,3 +61,10 @@ test('звіт дописує свіжі ціни й позначає ймові
 const r=await run([pick(),pick({id:'b',home:'Genk',away:'Westerlo'})],()=>reply([event({bookmakers:[book('pinnacle',2.1,1.8)]})]))
 const text=report(r.board);assert.match(text,/Gent - Antwerp \| >2\.5 \| мін\. 2\.19 \| Pinnacle 2\.10 \| імовірність 46\.2% \(нижче 50%\) \| 2026-12-26 20:45/);assert.doesNotMatch(text,/Genk/)
 assert.equal(report({picks:[pick()]}),'')})
+test('без кредиту на окремий запит лишається попередня ціна Pinnacle, публікація коду нічого не витрачає',async()=>{
+const live={at:NOW-HOUR,n:13,pin:true,odds:1.76,best:1.8,market:.549,floor:1.85},avg={...live,pin:false},many=[book('a',2,1.9),book('b',2,1.9),book('c',2,1.9)],server=()=>reply([event({bookmakers:many})])
+const prev=l=>({picks:[pick({live:l})],credits:{day:'2026-12-26',spent:8,left:400}})
+const r=await run([pick()],server,{previous:prev(live)});assert.equal(r.calls.length,1);assert.deepEqual({...r.live[0]},live)
+assert.equal((await run([pick()],server,{previous:prev(avg)})).live[0].at,NOW)
+const push=await run([pick()],()=>assert.fail(),{previous:{...prev(live),credits:{day:'2026-12-26',spent:0,left:400}},spend:false})
+assert.equal(push.calls.length,0);assert.deepEqual({...push.live[0]},live);assert.equal(push.board.credits.spent,0)})

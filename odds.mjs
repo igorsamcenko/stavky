@@ -10,7 +10,7 @@ export const PER_SCAN=3,KEEP=50
 const HOUR=3600000,html=readFileSync(new URL('./web/index.html',import.meta.url),'utf8')
 const local=(t,o)=>new Date(t).toLocaleString('sv-SE',{timeZone:'Europe/Kyiv',...o})
 
-export async function update(board,previous,{key,fetch=globalThis.fetch,now=Date.now(),log=()=>{}}){
+export async function update(board,previous,{key,spend=true,fetch=globalThis.fetch,now=Date.now(),log=()=>{}}){
 if(!key)return log('Ключа ODDS_API_KEY немає, лишаються ціни Football-Data.'),false
 const box={fetch,AbortSignal,HOUR,isNum:n=>typeof n==='number'&&isFinite(n),isTime:s=>typeof s==='string'&&!isNaN(Date.parse(s))}
 vm.runInNewContext(html.match(/\/\/ <odds>[\s\S]*?\/\/ <\/odds>/)[0]+'\n;api={sports,lineId,goodLine,findEvent,quotes,pinnacle,price,ask,oddsPath,extraPath,kindOf,needsExtra,events}',box)
@@ -18,7 +18,8 @@ const {sports,lineId,goodLine,findEvent,quotes,pinnacle,price,ask,oddsPath,extra
 const today=local(now,{dateStyle:'short'}),hour=Number(local(now,{hour:'2-digit'})),old=previous?.credits,spent=old?.day===today&&box.isNum(old.spent)?old.spent:0
 // Невитрачене зранку переходить на день і вечір
 const credits={day:today,spent,left:box.isNum(old?.left)&&old.day?.slice(0,7)===today.slice(0,7)?old.left:null},limit=PER_SCAN*(hour<12?1:hour<18?2:3)
-const can=()=>credits.spent<limit&&(credits.left===null||credits.left>KEEP)
+// Публікація коду кредитів не витрачає, вони лишаються плановим запускам
+const can=()=>spend&&credits.spent<limit&&(credits.left===null||credits.left>KEEP)
 const pay=(r,full)=>{const cost=r.cost??(full?1:0);credits.spent+=cost;credits.left=r.rest??(credits.left===null?null:credits.left-cost)}
 const lines=board.picks.filter(x=>Date.parse(x.start)>now).sort((a,b)=>Date.parse(a.start)-Date.parse(b.start)),groups=new Map(),wait=[]
 const before=new Map((previous?.picks||[]).filter(x=>goodLine(x.live)&&now-x.live.at<24*HOUR).map(x=>[lineId(x),x.live]))
@@ -40,10 +41,14 @@ const found=events(r.list)
 for(const x of list){const e=findEvent(x,found);wait.push({x,e,sport,kind,seen:e?quotes(e,x.key,now,kind):[]})}}
 // Спершу головні ціни для всіх, далі окремі запити на лінію 2,5 від Pinnacle
 for(const w of wait){
-if(!fail&&can()&&needsExtra(w.e,w.kind,w.seen)){
+let asked=true
+if(needsExtra(w.e,w.kind,w.seen)&&(fail||!can()))asked=false
+else if(needsExtra(w.e,w.kind,w.seen)){
 const r=await ask(extraPath(w.sport,w.e),key)
 if(r.item){pay(r,r.item.bookmakers.length);w.seen.push(...quotes(r.item,w.x.key,now,'alternate_totals'))}
-else if(r.fail==='quota'||r.fail==='key')fail=r.fail}
+else{asked=false;if(r.fail==='quota'||r.fail==='key')fail=r.fail}}
+// Pinnacle не спитали: її попередня ціна надійніша за середню інших контор
+const kept=before.get(lineId(w.x));if(!asked&&kept?.pin){log(`${w.x.home} - ${w.x.away}: лишилася попередня ціна Pinnacle ${kept.odds.toFixed(2)}`);continue}
 const got=price(w.seen,now);if(got)w.x.live=got;else miss(w.x,w.e?'books':'match')
 const pin=pinnacle(w.seen),l=got||{why:w.e?'books':'match'}
 log(`${w.x.home} - ${w.x.away}: ${w.e?`у сервісі ${w.e.home_team} - ${w.e.away_team}, `:''}${l.why?{books:'немає Pinnacle і замало контор',match:'матчу немає'}[l.why]:`${pin?'Pinnacle':'середня'} ${l.odds.toFixed(2)}, контор ${l.n}, мінімум ${l.floor.toFixed(2)}`}${pin?.upd?`, вік ціни ${Math.round((now-Date.parse(pin.upd))/60000)} хв`:''}`)}
@@ -63,5 +68,5 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
 try{
 const file='dashboard.json',board=JSON.parse(readFileSync(file,'utf8'))
 let previous=null;try{previous=JSON.parse(execFileSync('git',['show','HEAD:'+file],{encoding:'utf8',maxBuffer:1e8,env:{PATH:process.env.PATH,HOME:process.env.HOME}}))}catch{}
-if(await update(board,previous,{key:(process.env.ODDS_API_KEY||'').trim(),log:s=>console.log(s)})){writeFileSync(file+'.new',JSON.stringify(board)+'\n');renameSync(file+'.new',file);appendFileSync('REPORT.md',report(board))}
+if(await update(board,previous,{key:(process.env.ODDS_API_KEY||'').trim(),spend:process.env.RUN_EVENT!=='push',log:s=>console.log(s)})){writeFileSync(file+'.new',JSON.stringify(board)+'\n');renameSync(file+'.new',file);appendFileSync('REPORT.md',report(board))}
 }catch(e){console.log('Свіжі ціни не додано: внутрішня помилка '+(e?.name||''));process.exitCode=1}}
