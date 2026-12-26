@@ -35,30 +35,12 @@ let data,tab=0,offline=true
 const isNum=n=>typeof n==='number'&&isFinite(n),isTime=s=>typeof s==='string'&&!isNaN(Date.parse(s))
 const entry=x=>!!x&&typeof x==='object'&&['div','home','away'].every(k=>typeof x[k]==='string')&&x.key in market&&isNum(x.odds)&&isNum(x.floor)&&isTime(x.start)&&isTime(x.seen)&&(x.p==null||Array.isArray(x.p)&&x.p.length>0&&x.p.every(isNum))
 const valid=d=>!!d&&d.schema===SCHEMA&&typeof d.policy==='string'&&isTime(d.updated)&&(d.prices===null||isTime(d.prices))&&typeof d.source_ok==='boolean'&&isNum(d.matches)&&!!d.days&&typeof d.days==='object'&&['leagues','picks','history','errors'].every(k=>Array.isArray(d[k]))&&[...d.picks,...d.history].every(entry)
-// Свіжі ціни The Odds API. Ключ лежить лише в localStorage цього телефона, іде тільки в заголовку запиту й ніколи не потрапляє в адресу, розмітку чи тексти помилок
-const ODDS='https://api.the-odds-api.com/v4/sports/',KEY_ODDS='stavky-odds-key',KEY_LIVE='stavky-live',MINUTE=60000,AUTO=15*MINUTE,MANUAL=3*MINUTE,RESERVE=30,PLAN=500,MIN_BOOKS=3
+// <odds> Цю частину без змін виконує ще й odds.mjs у GitHub Actions: тут немає звернень до сторінки
+const ODDS='https://api.the-odds-api.com/v4/sports/',MINUTE=60000,MIN_BOOKS=3
 const sports={E0:'soccer_epl',E1:'soccer_efl_champ',E2:'soccer_england_league1',E3:'soccer_england_league2',SC0:'soccer_spl',D1:'soccer_germany_bundesliga',D2:'soccer_germany_bundesliga2',I1:'soccer_italy_serie_a',I2:'soccer_italy_serie_b',SP1:'soccer_spain_la_liga',SP2:'soccer_spain_segunda_division',F1:'soccer_france_ligue_one',F2:'soccer_france_ligue_two',N1:'soccer_netherlands_eredivisie',P1:'soccer_portugal_primeira_liga',B1:'soccer_belgium_first_div',T1:'soccer_turkey_super_league',G1:'soccer_greece_super_league'}
 const reasons={league:'Цієї ліги зараз немає в The Odds API.',match:'The Odds API поки не має цього матчу.',books:'Ціни Pinnacle немає, і контор для середньої ціни замало.'}
-const troubles={key:'Сервіс не прийняв ключ. Перевір його в листі від The Odds API і встав ще раз.',quota:'Безкоштовні кредити на цей місяць закінчилися. Вони відновляться 1 числа.',rate:'Сервіс просить зачекати. Спробуй за хвилину.',net:'Не вдалося зв’язатися з The Odds API. Перевір інтернет і спробуй ще раз.',service:'Сервіс The Odds API не віддав ціни. Спробуй пізніше.'}
-const lineId=x=>x.id+'|'+x.key,month=()=>new Date(Date.now()).toISOString().slice(0,7),moment=t=>(day(t)===day(Date.now())?'':short(t)+' о ')+clock(t)
-let key='',live={lines:{},at:{},month:month(),used:0,left:null},trouble='',busy=false,again=false
-const store=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch{return false}}
+const lineId=x=>x.id+'|'+x.key
 const goodLine=l=>!!l&&(typeof l.why==='string'&&l.why in reasons||[l.at,l.n,l.odds,l.best,l.market,l.floor].every(isNum))
-function loadLive(){
-try{key=(localStorage.getItem(KEY_ODDS)||'')}catch{}
-try{const d=JSON.parse(localStorage.getItem(KEY_LIVE));if(d&&d.lines&&d.at&&isNum(d.used)){
-live={lines:Object.fromEntries(Object.entries(d.lines).filter(([,l])=>goodLine(l))),at:d.at,month:d.month,used:d.used,left:isNum(d.left)?d.left:null}}}catch{}
-if(live.month!==month())live={...live,month:month(),used:0,left:null}}
-function saveLive(){
-const fresh=Date.now()-2*24*HOUR
-live.lines=Object.fromEntries(Object.entries(live.lines).filter(([,l])=>l.at>fresh))
-live.at=Object.fromEntries(Object.entries(live.at).filter(([,t])=>t>fresh))
-store(KEY_LIVE,JSON.stringify(live))}
-const left=()=>live.left??PLAN-live.used
-// Жива ціна замінює ціну зі звіту, лише коли вона новіша
-function priced(x){
-const l=key&&live.lines[lineId(x)]
-return l&&!l.why&&!(data.prices&&Date.parse(data.prices)>l.at)?{...x,odds:l.odds,best:l.best,market:l.market,floor:l.floor,live:l}:x}
 // Назви команд: Football-Data скорочує, сервіс пише повніше. «=» означає повний збіг слів
 const same={'Man City':['manchester city'],'Man United':['manchester united'],"Nott'm Forest":['nottingham forest'],Wolves:['wolverhampton'],QPR:['queens park rangers'],'Sheffield Weds':['sheffield wednesday'],'Milton Keynes Dons':['mk dons'],Peterboro:['peterborough'],'Bristol Rvs':['bristol rovers'],Hearts:['heart of midlothian'],Dundee:['=dundee'],'Dundee United':['=dundee united','=dundee utd'],
 'Ein Frankfurt':['eintracht frankfurt'],"M'gladbach":['monchengladbach','gladbach'],'FC Koln':['koln','cologne'],'Bayern Munich':['bayern munchen'],Hamburg:['hamburger'],Nurnberg:['nuremberg'],Hannover:['hanover'],
@@ -99,7 +81,7 @@ const p={};for(const o of m.outcomes){const s=o&&side(o);if(s&&isNum(o.price)&&o
 if(!sides.every(s=>p[s]))continue
 const sum=sides.reduce((s,q)=>s+1/p[q],0)
 if(sum<.98||sum>1.25)continue
-seen.push({key:b.key,odds:p[k],market:1/p[k]/sum,exchange:/_ex_|matchbook|smarkets/.test(b.key)})}
+seen.push({key:b.key,upd:m.last_update,odds:p[k],market:1/p[k]/sum,exchange:/_ex_|matchbook|smarkets/.test(b.key)})}
 return seen}
 // Перша Pinnacle, без неї середнє щонайменше трьох контор
 const pinnacle=list=>list.find(q=>q.key==='pinnacle')
@@ -120,6 +102,34 @@ if(code==='OUT_OF_USAGE_CREDITS'||r.status===401&&rest===0)return {fail:'quota'}
 if(r.status===429||code==='EXCEEDED_FREQ_LIMIT')return {fail:'rate'}
 if(code==='UNKNOWN_SPORT'||code==='INVALID_SPORT'||r.status===404)return {fail:'league'}
 return {fail:r.status===401||r.status===403||/_KEY$/.test(code)?'key':'service'}}
+// Адреси запитів: ціни ліги на ринок і окремо лінія 2,5 від Pinnacle
+const oddsPath=(sport,kind,list)=>{const time=t=>new Date(t).toISOString().slice(0,19)+'Z',starts=list.map(x=>Date.parse(x.start));return sport+'/odds/?regions=eu&markets='+kind+'&oddsFormat=decimal&dateFormat=iso&commenceTimeFrom='+time(Math.min(...starts)-12*HOUR)+'&commenceTimeTo='+time(Math.max(...starts)+12*HOUR)}
+const extraPath=(sport,e)=>sport+'/events/'+e.id+'/odds?bookmakers=pinnacle&markets=alternate_totals&oddsFormat=decimal&dateFormat=iso'
+const kindOf=x=>x.key.endsWith('2.5')?'totals':'h2h',needsExtra=(e,kind,seen)=>!!e&&kind==='totals'&&!pinnacle(seen)&&/^[\w-]+$/.test(e.id)
+const events=list=>list.filter(e=>e&&typeof e.home_team==='string'&&typeof e.away_team==='string'&&isTime(e.commence_time))
+// </odds>
+// Свіжі ціни на телефоні. Ключ лежить лише в localStorage цього телефона, іде тільки в заголовку запиту й ніколи не потрапляє в адресу, розмітку чи тексти помилок
+const KEY_ODDS='stavky-odds-key',KEY_LIVE='stavky-live',AUTO=15*MINUTE,MANUAL=3*MINUTE,RESERVE=30,PLAN=500
+const troubles={key:'Сервіс не прийняв ключ. Перевір його в листі від The Odds API і встав ще раз.',quota:'Безкоштовні кредити на цей місяць закінчилися. Вони відновляться 1 числа.',rate:'Сервіс просить зачекати. Спробуй за хвилину.',net:'Не вдалося зв’язатися з The Odds API. Перевір інтернет і спробуй ще раз.',service:'Сервіс The Odds API не віддав ціни. Спробуй пізніше.'}
+const month=()=>new Date(Date.now()).toISOString().slice(0,7),moment=t=>(day(t)===day(Date.now())?'':short(t)+' о ')+clock(t)
+let key='',live={lines:{},at:{},month:month(),used:0,left:null},trouble='',busy=false,again=false
+const store=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch{return false}}
+function loadLive(){
+try{key=(localStorage.getItem(KEY_ODDS)||'')}catch{}
+try{const d=JSON.parse(localStorage.getItem(KEY_LIVE));if(d&&d.lines&&d.at&&isNum(d.used)){
+live={lines:Object.fromEntries(Object.entries(d.lines).filter(([,l])=>goodLine(l))),at:d.at,month:d.month,used:d.used,left:isNum(d.left)?d.left:null}}}catch{}
+if(live.month!==month())live={...live,month:month(),used:0,left:null}}
+function saveLive(){
+const fresh=Date.now()-2*24*HOUR
+live.lines=Object.fromEntries(Object.entries(live.lines).filter(([,l])=>l.at>fresh))
+live.at=Object.fromEntries(Object.entries(live.at).filter(([,t])=>t>fresh))
+store(KEY_LIVE,JSON.stringify(live))}
+const left=()=>live.left??PLAN-live.used
+// Ціна з телефона або зі сканера: беремо новішу, і лише коли вона новіша за файл Football-Data
+const liveOf=x=>[key&&live.lines[lineId(x)],x.live].filter(l=>goodLine(l)&&!l.why&&!(data.prices&&Date.parse(data.prices)>l.at)).sort((a,b)=>b.at-a.at)[0]
+function priced(x){
+const l=liveOf(x)
+return {...x,...(l?{odds:l.odds,best:l.best,market:l.market,floor:l.floor}:{}),live:l,why:l?'':(key&&live.lines[lineId(x)]?.why)||(goodLine(x.live)&&x.live.why)||''}}
 function spend(r,full){
 const cost=r.cost??(full?1:0)
 live.used+=cost;if(r.rest!==null)live.left=r.rest;else if(live.left!==null)live.left=Math.max(0,live.left-cost)}
@@ -135,26 +145,25 @@ try{
 loadLive();if(key!==secret)return
 for(const x of shown()){
 if(!sports[x.div]){live.lines[lineId(x)]={why:'league',at:Date.now()};continue}
-const g=sports[x.div]+'|'+(x.key.endsWith('2.5')?'totals':'h2h');(groups[g]??=[]).push(x)}
+const g=sports[x.div]+'|'+kindOf(x);(groups[g]??=[]).push(x)}
 panel()
 for(const [g,list] of Object.entries(groups)){
 const [sport,kind]=g.split('|'),mark=g+'|'+list.map(lineId).sort().join(',')
 if(Date.now()-(live.at[mark]||0)<(manual?MANUAL:AUTO)){waited=true;continue}
-if(!manual&&left()<=RESERVE)continue
-const time=t=>new Date(t).toISOString().slice(0,19)+'Z',starts=list.map(x=>Date.parse(x.start))
-const r=await ask(sport+'/odds/?regions=eu&markets='+kind+'&oddsFormat=decimal&dateFormat=iso&commenceTimeFrom='+time(Math.min(...starts)-12*HOUR)+'&commenceTimeTo='+time(Math.max(...starts)+12*HOUR),secret)
+if(!manual&&(left()<=RESERVE||list.every(x=>Date.now()-(liveOf(x)?.at||0)<AUTO)))continue
+const r=await ask(oddsPath(sport,kind,list),secret)
 if(key!==secret)return
 if(r.item)r.fail='service'
 if(r.fail==='league'){for(const x of list)live.lines[lineId(x)]={why:'league',at:Date.now()};live.at[mark]=Date.now();continue}
 if(r.fail){failed=r.fail;if(failed==='quota')live.left=0;break}
 spend(r,r.list.length)
 live.at[mark]=Date.now()
-const events=r.list.filter(e=>e&&typeof e.home_team==='string'&&typeof e.away_team==='string'&&isTime(e.commence_time))
+const found=events(r.list)
 for(const x of list){
-const e=findEvent(x,events),seen=e?quotes(e,x.key,Date.now(),kind):[]
+const e=findEvent(x,found),seen=e?quotes(e,x.key,Date.now(),kind):[]
 // Головний тотал Pinnacle часто інший, тож лінію 2,5 питаємо окремо: ще до 1 кредиту
-if(e&&kind==='totals'&&!pinnacle(seen)&&/^[\w-]+$/.test(e.id)&&(manual||left()>RESERVE)&&left()>0){
-const extra=await ask(sport+'/events/'+e.id+'/odds?bookmakers=pinnacle&markets=alternate_totals&oddsFormat=decimal&dateFormat=iso',secret)
+if(needsExtra(e,kind,seen)&&(manual||left()>RESERVE)&&left()>0){
+const extra=await ask(extraPath(sport,e),secret)
 if(key!==secret)return
 if(extra.fail==='quota')live.left=0
 if(extra.item){const more=quotes(extra.item,x.key,Date.now(),'alternate_totals');spend(extra,extra.item.bookmakers?.length);seen.push(...more)}}
@@ -167,8 +176,8 @@ if(again){again=false;await updateLive()}}
 function panel(){
 const fresh=shown().map(priced).filter(x=>x.live),hist=tab===2,rest=live.left!==null?'лишилося кредитів: '+live.left:'витрачено кредитів: '+live.used+' з '+PLAN
 $('live').hidden=hist
-$('live-title').textContent=!key?'Свіжі ціни: додай ключ The Odds API':'Свіжі ціни'+(fresh.length?' о '+moment(Math.min(...fresh.map(x=>x.live.at))):'')+' · '+rest
-$('live-text').textContent=!key?'Без ключа тут ціни Football-Data, їм буває кілька днів. Ключ дає безкоштовна реєстрація на the-odds-api.com, він приходить листом. Ключ зберігається лише в цьому браузері й надсилається тільки в The Odds API.':'Ключ збережено в цьому браузері. Ціни оновлюються, коли ти відкриваєш сайт або натискаєш «Оновити». Перша ціна береться з Pinnacle, а якщо її немає, рахуємо середню інших контор. Оновлення коштує 1–2 кредити на лінію, на місяць безкоштовно дають '+PLAN+'.'+(left()<=RESERVE?' Кредитів мало, тому тепер ціни оновлює лише кнопка.':'')
+$('live-title').textContent=!key?(fresh.length?'Ціни від '+moment(Math.min(...fresh.map(x=>x.live.at)))+' · для свіжіших додай ключ':'Свіжі ціни: додай ключ The Odds API'):'Свіжі ціни'+(fresh.length?' о '+moment(Math.min(...fresh.map(x=>x.live.at))):'')+' · '+rest
+$('live-text').textContent=!key?'Без ключа ціни оновлює лише сканер тричі на день, решта береться з Football-Data, і їй буває кілька днів. Ключ дає безкоштовна реєстрація на the-odds-api.com, він приходить листом. Ключ зберігається лише в цьому браузері й надсилається тільки в The Odds API.':'Ключ збережено в цьому браузері. Ціни оновлюються, коли ти відкриваєш сайт або натискаєш «Оновити». Перша ціна береться з Pinnacle, а якщо її немає, рахуємо середню інших контор. Оновлення коштує 1–2 кредити на лінію, на місяць безкоштовно дають '+PLAN+'.'+(left()<=RESERVE?' Кредитів мало, тому тепер ціни оновлює лише кнопка.':'')
 $('live-form').hidden=!!key&&trouble!==troubles.key
 $('live-drop').hidden=!key
 $('live-status').textContent=busy?'Отримую ціни…':trouble
@@ -197,11 +206,11 @@ let color=['#355cab','#146656','#803d73','#a04532','#595297','#275269'][[...name
 return '<div class="team"><span class="shield" aria-hidden="true" style="--c:'+color+'">'+esc(name.slice(0,3).toUpperCase())+'</span>'+esc(name)+'</div>'}
 const row=(a,b)=>'<div class="row"><span>'+a+'</span><b>'+b+'</b></div>'
 function card(x){
-const hist=tab===2,fresh=!hist&&x.live,why=!hist&&key&&!fresh?reasons[live.lines[lineId(x)]?.why]:'',current=x.policy===data.policy
+const hist=tab===2,fresh=!hist&&x.live,recent=fresh&&Date.now()-fresh.at<3*HOUR,why=!hist&&reasons[x.why],current=x.policy===data.policy
 let result=x.score?'<b class="'+(x.hit?'hit':'miss')+'">'+esc(x.score)+' · '+(x.hit?'Влучання':'Промах')+'</b>':x.void?'Перенесено, не враховуємо':Date.parse(x.start)<=Date.now()?'Чекаємо результат':'До старту'
 return '<article class="card"><div class="meta row"><span>'+esc(leagues[x.div]||x.div)+'</span><strong>'+short(x.start)+' · '+clock(x.start)+'</strong></div><div class="teams">'+team(x.home)+team(x.away)+'</div><div class="pick row">'+market[x.key]+'<b>'+(hist?num(x.odds):'від '+num(x.floor))+'</b></div>'
 +(!hist&&isNum(x.best)&&x.best>=x.floor?'<div class="note">Найвища ціна серед контор уже '+num(x.best)+'</div>':'')
-+(fresh?'<div class="note">'+(fresh.pin?'Свіжа ціна Pinnacle · ':'Ціни Pinnacle немає. Середня інших контор ('+fresh.n+') · ')+moment(fresh.at)+'</div>':why?'<div class="note old">'+why+' Тут ціна Football-Data'+(data.prices?' від '+short(data.prices):'')+'.</div>':'')
++(fresh?'<div class="note'+(recent?'':' old')+'">'+(fresh.pin?(recent?'Свіжа ціна':'Ціна')+' Pinnacle · ':'Ціни Pinnacle немає. Середня інших контор ('+fresh.n+') · ')+moment(fresh.at)+'</div>':why?'<div class="note old">'+why+' Тут ціна Football-Data'+(data.prices?' від '+short(data.prices):'')+'.</div>':'')
 +'<div class="foot"><span>'+(hist?'Мін. коеф. '+num(x.floor)+(current?'':' за старим правилом'):(fresh&&fresh.pin?'Ціна Pinnacle ':'Середня ціна ')+num(x.odds))+'</span>'+(hist?result:isNum(x.market)?'<b>Ринок '+pct(x.market)+'</b>':'')+'</div><details><summary>Деталі оцінки</summary><div class="inner">'
 +(isNum(x.market)?row(fresh&&fresh.pin?'Ймовірність за Pinnacle':'Ринкова ймовірність',pct(x.market))+row('Справедлива ціна',num(1/x.market))+row(fresh&&fresh.pin?'Очікування за ціною Pinnacle':'Очікування за середньою ціною',sign(x.market*x.odds-1,pct)):'')
 +(isNum(x.best)?row('Найвища ціна серед контор',num(x.best)):'')
@@ -228,8 +237,8 @@ const stale=now-Date.parse(data.updated)>13*HOUR,age=data.prices?Math.floor((now
 $('status').className=offline||stale||data.errors.length?'bad':''
 $('status').textContent=(offline?'Збережена копія звіту від ':stale?'Звіт застарів, останній був ':'Проскановано ')+short(data.updated)+' о '+clock(data.updated)+(data.errors.length?' · Джерело віддало не всі дані':'')
 const dated=rows.filter(x=>!x.live).length
-$('prices').hidden=hist||!old||key&&rows.length>0&&!dated
-$('prices').textContent=(!hist&&key&&rows.length>dated?'Свіжої ціни немає для '+dated+' з '+rows.length+' ліній. ':'')+(age===null?'Час цін невідомий. Обов’язково звір коефіцієнт у VBET.':'Ціни зібрано '+short(data.prices)+' о '+clock(data.prices)+', це '+(age<48?age+' год тому':Math.floor(age/24)+' дн. тому')+'. Обов’язково звір коефіцієнт у VBET.')
+$('prices').hidden=hist||!old||rows.length>0&&!dated
+$('prices').textContent=(!hist&&rows.length>dated?'Свіжої ціни немає для '+dated+' з '+rows.length+' ліній. ':'')+(age===null?'Час цін невідомий. Обов’язково звір коефіцієнт у VBET.':'Ціни зібрано '+short(data.prices)+' о '+clock(data.prices)+', це '+(age<48?age+' год тому':Math.floor(age/24)+' дн. тому')+'. Обов’язково звір коефіцієнт у VBET.')
 let f=$('filter').value
 if(hist)rows=rows.filter(x=>!f||archive||(f==='open'?!x.score&&!x.void:f==='done'?x.score:f==='win'?x.hit:x.hit===false))
 else if(f==='time')rows.sort((a,b)=>Date.parse(a.start)-Date.parse(b.start))

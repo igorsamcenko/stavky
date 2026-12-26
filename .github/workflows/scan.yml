@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scan.py', 'test_scan.py', 'test_page.mjs', 'web/**', '.github/workflows/scan.yml']
+    paths: ['scan.py', 'test_scan.py', 'test_page.mjs', 'odds.mjs', 'test_odds.mjs', 'web/**', '.github/workflows/scan.yml']
   schedule:
     - cron: '45 8,15,20 * * *'
       timezone: Europe/Kyiv
@@ -23,7 +23,7 @@ jobs:
       - name: Тести сканера
         run: python3 -m unittest -v
       - name: Тести сторінки
-        run: node --test test_page.mjs
+        run: node --test test_page.mjs test_odds.mjs
       - name: Сканування
         id: scan
         run: |
@@ -31,10 +31,18 @@ jobs:
           python3 scan.py || status=$?
           echo "status=$status" >> "$GITHUB_OUTPUT"
           if [ -f REPORT.md ]; then cat REPORT.md >> "$GITHUB_STEP_SUMMARY"; fi
+      # Ключ видно лише цьому кроку. Без ключа крок нічого не змінює, збій не зупиняє сканування
+      - name: Свіжі ціни
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+        run: node odds.mjs
       - name: Запис результатів
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          rm -f dashboard.json.new
           git add REPORT.md watch.json dashboard.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Оновлення спостережень"

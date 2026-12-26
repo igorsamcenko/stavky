@@ -192,3 +192,14 @@ assert.equal(findEvent(x,[e('KAA Gent','Щось інше','2026-12-27T19:45:00Z
 assert.equal(findEvent(x,[e('Antwerp','Gent')]),null)
 assert.equal(findEvent(x,[e('Gent','Antwerp'),e('Gent','Antwerp')]),null)
 assert.equal(findEvent(x,[e('Gent','Antwerp','2027-01-20T17:30:00Z')]),null)})
+test('ціну зі сканера видно без ключа',async()=>{
+const l={at:NOW-20*60000,n:12,pin:true,odds:2.04,best:2.1,market:.5,floor:2.02},s=o=>({server:{...old,picks:[{...line,live:{...l,...o}}]},stored:{}}),none=()=>assert.fail('зайвий запит')
+const p=await live(none,s({}))
+assert.match(p.list,/від 2,02/);assert.match(p.list,/Свіжа ціна Pinnacle · 17:40/);assert.equal(p.prices,'');assert.match(p.text,/Ціни від 17:40 · для свіжіших додай ключ/)
+assert.match((await live(none,s({at:NOW-9*3600000}))).list,/note old">Ціна Pinnacle · 09:00/)
+assert.match((await live(none,s({at:NOW-60*3600000}))).list,/від 1,90/)
+for(const bad of [{odds:'<b>'},{at:null}])assert.match((await live(none,s(bad))).list,/від 1,90/)
+assert.match((await live(none,{server:{...old,picks:[{...line,live:{why:'match',at:NOW}}]},stored:{}})).list,/не має цього матчу/)
+// Телефон із ключем: свіжу ціну сканера не перепитує, стару оновлює
+assert.equal((await live(none,{...s({at:NOW-5*60000}),stored:withKey})).calls.length,0)
+assert.match((await live(()=>reply([event()]),{...s({}),stored:withKey})).list,/Ціна Pinnacle 2,00/)})
