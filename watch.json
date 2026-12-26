@@ -285,5 +285,110 @@
     "date": "2026-12-27",
     "seen": "2026-12-26T17:42+02:00",
     "prices": "2026-12-24T16:45+02:00"
+  },
+  "market-v3|E0|2026-12-27|Man United|Nott'm Forest": {
+    "odds": 1.61,
+    "market": 0.5807291666666666,
+    "floor": 1.74,
+    "best": 1.62,
+    "key": ">2.5",
+    "policy": "market-v3",
+    "p": [
+      0.6966625986598056,
+      0.6315774157639941
+    ],
+    "id": "market-v3|E0|2026-12-27|Man United|Nott'm Forest",
+    "div": "E0",
+    "season": "2627",
+    "home": "Man United",
+    "away": "Nott'm Forest",
+    "start": "2026-12-27T18:30:00+02:00",
+    "date": "2026-12-27",
+    "seen": "2026-12-27T00:10+02:00",
+    "prices": "2026-12-24T16:45+02:00"
+  },
+  "market-v3|E0|2026-12-27|Coventry|Chelsea": {
+    "odds": 1.63,
+    "market": 0.5765194443876194,
+    "floor": 1.76,
+    "best": 1.67,
+    "key": "A",
+    "policy": "market-v3",
+    "p": [
+      0.4516532684482196,
+      0.3856491172101364
+    ],
+    "id": "market-v3|E0|2026-12-27|Coventry|Chelsea",
+    "div": "E0",
+    "season": "2627",
+    "home": "Coventry",
+    "away": "Chelsea",
+    "start": "2026-12-27T16:00:00+02:00",
+    "date": "2026-12-27",
+    "seen": "2026-12-27T00:10+02:00",
+    "prices": "2026-12-24T16:45+02:00"
+  },
+  "market-v3|I2|2026-12-27|Mantova|Padova": {
+    "odds": 1.61,
+    "market": 0.5763157894736841,
+    "floor": 1.76,
+    "best": 1.65,
+    "key": ">2.5",
+    "policy": "market-v3",
+    "p": [
+      0.46207816416814657,
+      0.4792535295701769
+    ],
+    "id": "market-v3|I2|2026-12-27|Mantova|Padova",
+    "div": "I2",
+    "season": "2627",
+    "home": "Mantova",
+    "away": "Padova",
+    "start": "2026-12-27T16:00:00+02:00",
+    "date": "2026-12-27",
+    "seen": "2026-12-27T00:10+02:00",
+    "prices": "2026-12-24T16:45+02:00"
+  },
+  "market-v3|P1|2026-12-28|Maritimo|Sp Braga": {
+    "odds": 1.64,
+    "market": 0.5642788850481724,
+    "floor": 1.79,
+    "best": 1.7,
+    "key": "A",
+    "policy": "market-v3",
+    "p": [
+      0.4747759495296206,
+      0.4332926113116314
+    ],
+    "id": "market-v3|P1|2026-12-28|Maritimo|Sp Braga",
+    "div": "P1",
+    "season": "2627",
+    "home": "Maritimo",
+    "away": "Sp Braga",
+    "start": "2026-12-28T20:00:00+02:00",
+    "date": "2026-12-28",
+    "seen": "2026-12-27T00:10+02:00",
+    "prices": "2026-12-24T16:45+02:00"
+  },
+  "market-v3|P1|2026-12-28|Gil Vicente|Arouca": {
+    "odds": 1.7,
+    "market": 0.5454545454545455,
+    "floor": 1.86,
+    "best": 1.73,
+    "key": "<2.5",
+    "policy": "market-v3",
+    "p": [
+      0.7029075405410941,
+      0.6037678506342916
+    ],
+    "id": "market-v3|P1|2026-12-28|Gil Vicente|Arouca",
+    "div": "P1",
+    "season": "2627",
+    "home": "Gil Vicente",
+    "away": "Arouca",
+    "start": "2026-12-28T20:45:00+02:00",
+    "date": "2026-12-28",
+    "seen": "2026-12-27T00:10+02:00",
+    "prices": "2026-12-24T16:45+02:00"
   }
 }
