@@ -68,3 +68,7 @@ const r=await run([pick()],server,{previous:prev(live)});assert.equal(r.calls.le
 assert.equal((await run([pick()],server,{previous:prev(avg)})).live[0].at,NOW)
 const push=await run([pick()],()=>assert.fail(),{previous:{...prev(live),credits:{day:'2026-12-26',spent:0,left:400}},spend:false})
 assert.equal(push.calls.length,0);assert.deepEqual({...push.live[0]},live);assert.equal(push.board.credits.spent,0)})
+test('нова назва правила не губить збережену ціну',async()=>{
+const live={at:NOW-HOUR,n:13,pin:true,odds:1.76,best:1.8,market:.549,floor:1.85}
+const r=await run([pick({id:'market-v3|x'})],()=>assert.fail(),{previous:{picks:[pick({id:'market-v2|x',live})]},spend:false})
+assert.deepEqual({...r.live[0]},live)})
