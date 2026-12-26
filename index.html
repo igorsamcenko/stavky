@@ -63,7 +63,7 @@ if(hist)rows=rows.filter(x=>!f||archive||(f==='open'?!x.score&&!x.void:f==='done
 else if(f==='time')rows.sort((a,b)=>Date.parse(a.start)-Date.parse(b.start))
 else if(f==='odds')rows.sort((a,b)=>b.floor-a.floor)
 const known=closed.filter(x=>isNum(x.close))
-$('info').textContent=!hist?'Бери лінію, лише якщо VBET дає не менше за число на картці.':!closed.length?'Ще немає фінальних рахунків.':'Влучань '+pct(hits/closed.length)+', для нуля потрібно '+pct(closed.length/closed.reduce((s,x)=>s+x.odds,0))+'. Результат '+sign(profit/closed.length,pct)+' зі ставки за середньою ціною.'+(known.length?' Перша ціна проти ціни перед матчем: '+sign(known.reduce((s,x)=>s+x.odds/x.close-1,0)/known.length,pct)+'.':'')
+$('info').textContent=!hist?'Якщо VBET дає менше за число на картці, лінія невигідна.':!closed.length?'Ще немає фінальних рахунків.':'Влучань '+pct(hits/closed.length)+', для нуля потрібно '+pct(closed.length/closed.reduce((s,x)=>s+x.odds,0))+'. Результат '+sign(profit/closed.length,pct)+' зі ставки за середньою ціною.'+(known.length?' Перша ціна проти ціни перед матчем: '+sign(known.reduce((s,x)=>s+x.odds/x.close-1,0)/known.length,pct)+'.':'')
 $('list').innerHTML=rows.map(card).join('')||'<div class="card empty">'+empty(hist,target)+'</div>'
 }
 function change(i){
