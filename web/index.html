@@ -1,75 +1,96 @@
 <!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102f28"><title>Ставки • Футбольний сканер</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f6f4;color:#132f29;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1040px;padding:0 22px 36px;margin:auto}header,nav,.row,.brand,.team,.tools,summary,.foot{display:flex;align-items:center;gap:10px}header,.row,summary,.foot{justify-content:space-between}header{height:80px}.brand{font-weight:950;font-size:21px;letter-spacing:-1px}.brand svg{width:34px}button,select,summary{cursor:pointer;font:inherit;color:inherit}button,select{border:1px solid #dde4df;background:white;border-radius:12px;padding:10px 15px;font-weight:600}button:hover,select:hover{background:#e7efe9}#refresh{display:flex;align-items:center;gap:6px;font-size:13px}#refresh svg{width:18px}#refresh:disabled svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.hero{position:relative;background:linear-gradient(112deg,#0c2923,#145241);border-radius:23px;overflow:hidden;color:white;padding:28px 32px}.field{position:absolute;right:-36px;top:-60px;width:440px;transform:rotate(-21deg);opacity:.8}.hero section{position:relative}.eyebrow{font-size:11px;letter-spacing:1.7px;font-weight:800;color:#bcf580}h1{margin:5px 0 20px;font-size:clamp(25px,4vw,37px);letter-spacing:-1.3px;line-height:1.18}.stats{display:flex;gap:30px}.stats span{font-size:13px;color:#c2d9d0}.stats b{display:block;font-size:25px;color:white;line-height:1.15}.tools{justify-content:space-between;margin:26px 0 15px;flex-wrap:wrap}nav{background:#e4ebe6;border-radius:14px;padding:4px;gap:2px}nav button{background:none;border:0;font-size:14px;flex:1;white-space:nowrap}nav button[aria-pressed=true]{background:white;box-shadow:0 2px 4px #0d352519}select{font-size:13px;max-width:100%}.card{background:white;border:1px solid #dee6e0;border-radius:18px;overflow:hidden;box-shadow:0 3px 8px #19332204}.meta,.foot,small,#status,footer{font-size:13px;color:#587069}.meta{padding:16px 18px 0}.meta strong{color:#183c31}.teams{padding:16px 18px;display:grid;gap:10px}.team{font-size:17px;font-weight:720;letter-spacing:-.4px}.shield{display:grid;place-items:center;background:var(--c);color:white;font-size:10px;letter-spacing:.3px;width:30px;height:32px;clip-path:polygon(0 7%,50% 0,100% 7%,94% 73%,50% 100%,6% 73%)}.pick{margin:0 15px 10px;background:#eef5ee;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:650}.pick b{background:#153d32;color:#ccff8a;padding:5px 10px;border-radius:8px;font-size:16px}.foot{padding:5px 18px 14px}.foot{flex-wrap:wrap}.foot b{color:#153d32}.foot b.miss{color:#a43c30}summary{padding:12px 18px;border-top:1px solid #edf0ed;font-size:13px;font-weight:680}summary:after{content:'＋';font-size:16px}details[open] summary:after{content:'−'}summary::-webkit-details-marker{display:none}.inner{padding:0 18px 16px;font-size:13px}.inner .row{padding:5px 0}.warn{background:#fff4d9;color:#7a5012;padding:10px;border-radius:9px}#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));align-items:start;gap:14px}#status{margin:11px 3px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}#status:before{content:'';border-radius:50%;width:7px;height:7px;background:#329065}#status.bad:before{background:#bf791e}.empty{padding:32px;text-align:center}footer{margin:24px 0}footer details{margin:14px 0}a{color:#166951;font-weight:650}#info{margin:0 0 13px;font-size:14px}.hit{color:#167348}.miss{color:#a43c30}
+*{box-sizing:border-box}body{margin:0;background:#f3f6f4;color:#132f29;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1040px;padding:0 22px 36px;margin:auto}header,nav,.row,.brand,.team,.tools,summary,.foot{display:flex;align-items:center;gap:10px}header,.row,summary,.foot{justify-content:space-between}header{height:80px}.brand{font-weight:950;font-size:21px;letter-spacing:-1px}.brand svg{width:34px}button,select,summary{cursor:pointer;font:inherit;color:inherit}button,select{border:1px solid #dde4df;background:white;border-radius:12px;padding:10px 15px;font-weight:600}button:hover,select:hover{background:#e7efe9}#refresh{display:flex;align-items:center;gap:6px;font-size:13px}#refresh svg{width:18px}#refresh:disabled svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.hero{position:relative;background:linear-gradient(112deg,#0c2923,#145241);border-radius:23px;overflow:hidden;color:white;padding:28px 32px}.field{position:absolute;right:-36px;top:-60px;width:440px;transform:rotate(-21deg);opacity:.8}.hero section{position:relative}.eyebrow{font-size:11px;letter-spacing:1.7px;font-weight:800;color:#bcf580}h1{margin:5px 0 20px;font-size:clamp(25px,4vw,37px);letter-spacing:-1.3px;line-height:1.18}.stats{display:flex;gap:30px}.stats span{font-size:13px;color:#c2d9d0}.stats b{display:block;font-size:25px;color:white;line-height:1.15}.tools{justify-content:space-between;margin:26px 0 15px;flex-wrap:wrap}nav{background:#e4ebe6;border-radius:14px;padding:4px;gap:2px}nav button{background:none;border:0;font-size:14px;flex:1;white-space:nowrap}nav button[aria-pressed=true]{background:white;box-shadow:0 2px 4px #0d352519}select{font-size:13px;max-width:100%}.card{background:white;border:1px solid #dee6e0;border-radius:18px;overflow:hidden;box-shadow:0 3px 8px #19332204}.meta,.foot,small,#status,footer{font-size:13px;color:#587069}.meta{padding:16px 18px 0}.meta strong{color:#183c31}.teams{padding:16px 18px;display:grid;gap:10px}.team{font-size:17px;font-weight:720;letter-spacing:-.4px}.shield{display:grid;place-items:center;background:var(--c);color:white;font-size:10px;letter-spacing:.3px;width:30px;height:32px;clip-path:polygon(0 7%,50% 0,100% 7%,94% 73%,50% 100%,6% 73%)}.pick{margin:0 15px 10px;background:#eef5ee;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:650}.pick b{background:#153d32;color:#ccff8a;padding:5px 10px;border-radius:8px;font-size:16px}.foot{padding:5px 18px 14px}.foot{flex-wrap:wrap}.foot b{color:#153d32}.foot b.miss{color:#a43c30}summary{padding:12px 18px;border-top:1px solid #edf0ed;font-size:13px;font-weight:680}summary:after{content:'＋';font-size:16px}details[open] summary:after{content:'−'}summary::-webkit-details-marker{display:none}.inner{padding:0 18px 16px;font-size:13px}.inner .row{padding:5px 0}.warn{background:#fff4d9;color:#7a5012;padding:10px;border-radius:9px}#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));align-items:start;gap:14px}#status{margin:11px 3px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}#status:before{content:'';border-radius:50%;width:7px;height:7px;background:#329065}#status.bad:before{background:#bf791e}.empty{padding:32px;text-align:center}footer{margin:24px 0}footer details{margin:14px 0}a{color:#166951;font-weight:650}#info{margin:0 0 13px;font-size:14px}.note{margin:0 18px 12px;font-size:13px;color:#167348;font-weight:650}#prices{margin:0 0 13px}.hit{color:#167348}.miss{color:#a43c30}
 @media(max-width:700px){main{padding:0 14px 24px}header{height:65px}.hero{padding:21px 18px;border-radius:18px}.field{right:-125px;top:-8px;width:300px;opacity:.35}.stats{gap:21px}.stats b{font-size:22px}.stats span{font-size:12px}nav{width:100%}nav button{padding:10px 5px;font-size:13px}.tools{margin:17px 0 12px;gap:12px}.team{font-size:16px}.teams{gap:7px;padding:12px 18px}#status{font-size:12px}.brand{font-size:19px}select{padding:8px 12px}}
 </style>
 <main><header><div class="brand"><svg viewBox="0 0 40 40"><rect width="40" height="40" fill="#123e32" rx="12"/><path d="M8 28l8-17h6l-8 17zm10 0 8-17h6l-8 17z" fill="#bdf77e"/></svg>СТАВКИ</div><button id="refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10a8 8 0 1 0-1 7M20 4v6h-6"/></svg>Оновити</button></header>
 <div class="hero"><svg class="field" viewBox="0 0 420 340"><g stroke="#a6e8bb" stroke-width="1.8" stroke-opacity=".46" fill="none"><rect x="10" y="10" width="400" height="320" rx="4"/><circle cx="210" cy="170" r="56"/><path d="M210 10v320M10 72h75v196H10m0-146h31v96H10M410 72h-75v196h75m0-146h-31v96h31M85 133q34 37 0 74m250-74q-34 37 0 74"/><path d="M82 222L172 115 248 191 350 119" stroke="#caff88" stroke-dasharray="6 6" stroke-opacity="1"/></g><g fill="#caff88"><circle cx="82" cy="222" r="6"/><circle cx="172" cy="115" r="6"/><circle cx="248" cy="191" r="6"/><circle cx="350" cy="119" r="6"/><circle cx="350" cy="119" r="16" opacity=".22"/></g></svg>
 <section><div class="eyebrow">ФУТБОЛЬНИЙ СКАНЕР</div><h1 id="title">Огляд матчів</h1><div class="stats" id="stats"></div></section></div>
 <div id="status" role="status">Завантажую дані…</div>
-<div class="tools"><nav><button>Сьогодні</button><button>Завтра</button><button>Історія</button></nav><select aria-label="Фільтр" id="filter"></select></div>
-<div id="info"></div><div id="list"></div>
-<footer>Це спостереження моделі. Середні коефіцієнти Football-Data можуть змінитися. Ціни VBET і стартові склади не перевірено.
-<details class="card"><summary>Як читати показники</summary><div class="inner">Пороги відбору експериментальні. Оцінку ринку отримано пропорційним зняттям маржі з середніх коефіцієнтів. Ймовірність подано діапазоном для двох налаштувань моделі Пуассона. Це не довірчий інтервал. Мінімальний коефіцієнт має давати додатне математичне очікування (EV) за обома оцінками й бути не нижчим за 1,75. Великий EV може свідчити про помилку моделі. Історія зберігає першу оцінку, фактичні купони тут не враховуються.<p>Сканування о 08:45, 15:45 та 20:45 за Києвом. Кнопка «Оновити» завантажує останній звіт.</p></div></details>
+<div class="tools"><nav><button>Сьогодні</button><button>Завтра</button><button>Історія</button></nav><select aria-label="Сортування і фільтр" id="filter"></select></div>
+<div id="prices" class="warn" hidden></div><div id="info"></div><div id="list"></div>
+<footer>Це орієнтири за ринковою ціною, а не поради ставити. Ціни VBET і стартові склади не перевірено.
+<details class="card"><summary>Як читати показники</summary><div class="inner">Головне число на картці: <b>мінімальний коефіцієнт</b>. Це справедлива ринкова ціна плюс 1% запасу, але не нижче 1,75. Порівняй його з ціною VBET. Якщо VBET дає менше, лінія невигідна.<p>Справедливу ціну отримуємо із середніх коефіцієнтів, коли прибираємо з них маржу контор. До списку потрапляють лінії з ринковою ймовірністю від 50% і середнім коефіцієнтом від 1,75, не більше трьох на день. Першими стоять лінії, де хоч одна контора вже платить не менше за мінімум.</p><p>Модель Пуассона показано лише для довідки, на відбір вона не впливає. На 54 323 матчах минулих років відбір за моделлю дав збиток 5,2% зі ставки.</p><p>Прибуток в історії рахуємо так, ніби на кожну лінію поставили 1 одиницю за першою середньою ціною. Якщо не дивитися на мінімум, така гра збиткова: на минулих матчах виходило −4,6%. Твої справжні купони тут не враховано.</p><p>Football-Data оновлює ціни приблизно двічі на тиждень. Сканування о 08:45, 15:45 та 20:45 за Києвом. Кнопка «Оновити» завантажує останній звіт.</p></div></details>
 <a href="https://github.com/igorsamcenko/stavky/actions">Запуски сканера</a> · <a href="https://www.football-data.co.uk/matches.php">Джерело даних</a></footer></main>
 <script>
-const $=s=>document.getElementById(s), tabs=[...document.querySelectorAll('nav button')],esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const $=s=>document.getElementById(s), tabs=[...document.querySelectorAll('nav button')],esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const leagues={E0:'Англія · АПЛ',E1:'Англія · Чемпіоншип',E2:'Англія · Ліга 1',E3:'Англія · Ліга 2',EC:'Англія · Національна',B1:'Бельгія',SC0:'Шотландія',D1:'Бундесліга',I1:'Серія А',I2:'Серія B',SP1:'Ла Ліга',F1:'Франція · Ліга 1',N1:'Нідерланди',P1:'Португалія',G1:'Греція',T1:'Туреччина'}
 const market={H:'П1 · Господарі',A:'П2 · Гості',D:'Х · Нічия','<2.5':'Тотал менше 2,5','>2.5':'Тотал більше 2,5'}
-const date=(d,options)=>new Date(d).toLocaleString('uk-UA',{timeZone:'Europe/Kyiv',...options}),short=d=>date(d,{day:'2-digit',month:'2-digit'}),day=d=>new Date(d).toLocaleDateString('sv-SE',{timeZone:'Europe/Kyiv'}),num=n=>n.toFixed(2).replace('.',','),pct=n=>(n*100).toFixed(1).replace('.',',')+'%'
-const policy='probability-v1'
+const date=(d,options)=>new Date(d).toLocaleString('uk-UA',{timeZone:'Europe/Kyiv',...options}),short=d=>date(d,{day:'2-digit',month:'2-digit'}),clock=d=>date(d,{hour:'2-digit',minute:'2-digit'}),day=d=>new Date(d).toLocaleDateString('sv-SE',{timeZone:'Europe/Kyiv'}),num=n=>n.toFixed(2).replace('.',','),pct=n=>(n*100).toFixed(1).replace('.',',').replace('-','−')+'%',sign=(n,f)=>(n>0?'+':'')+f(n).replace('-','−')
+const SCHEMA=2,KEY='stavky2',HOUR=3600000
 let data,tab=0,offline=true
+// Перевіряємо дані до показу й до збереження, щоб пошкоджена копія не заблокувала сторінку
+const isNum=n=>typeof n==='number'&&isFinite(n),isTime=s=>typeof s==='string'&&!isNaN(Date.parse(s))
+const entry=x=>!!x&&typeof x==='object'&&['div','home','away'].every(k=>typeof x[k]==='string')&&x.key in market&&isNum(x.odds)&&isNum(x.floor)&&isTime(x.start)&&isTime(x.seen)&&(x.p==null||Array.isArray(x.p)&&x.p.length>0&&x.p.every(isNum))
+const valid=d=>!!d&&d.schema===SCHEMA&&typeof d.policy==='string'&&isTime(d.updated)&&(d.prices===null||isTime(d.prices))&&typeof d.source_ok==='boolean'&&isNum(d.matches)&&!!d.days&&typeof d.days==='object'&&['leagues','picks','history','errors'].every(k=>Array.isArray(d[k]))&&[...d.picks,...d.history].every(entry)
 function team(name){
 let color=['#355cab','#146656','#803d73','#a04532','#595297','#275269'][[...name].reduce((s,c)=>s+c.charCodeAt(0),0)%6]
 return '<div class="team"><span class="shield" aria-hidden="true" style="--c:'+color+'">'+esc(name.slice(0,3).toUpperCase())+'</span>'+esc(name)+'</div>'}
 const row=(a,b)=>'<div class="row"><span>'+a+'</span><b>'+b+'</b></div>'
 function card(x){
-let result=x.score?'<b class="'+(x.hit?'hit':'miss')+'">'+esc(x.score)+' · '+(x.hit?'Влучання':'Промах')+'</b>':Date.parse(x.start)<=Date.now()?'Чекаємо результат':'До старту'
-return '<article class="card"><div class="meta row"><span>'+esc(leagues[x.div]||x.div)+'</span><strong>'+short(x.start)+' · '+esc(x.start.slice(11,16))+'</strong></div><div class="teams">'+team(x.home)+team(x.away)+'</div><div class="pick row">'+market[x.key]+'<b>'+num(x.odds)+'</b></div><div class="foot"><span>Мін. коеф. '+num(x.floor)+'</span>'+(tab===2?result:'<b>Модель '+pct(Math.min(...x.p))+' - '+pct(Math.max(...x.p))+'</b>')+'</div><details><summary>Деталі оцінки</summary><div class="inner">'+row('Ймовірність моделі',pct(Math.min(...x.p))+' - '+pct(Math.max(...x.p)))+(x.market?row('Ринок без маржі',pct(x.market)):'')+row('Поріг беззбитковості',pct(1/x.odds))+row('EV моделі',pct(x.low)+' - '+pct(x.low+x.spread))+row('Оцінено',short(x.seen)+' · '+esc(x.seen.slice(11,16)))+(x.low>.2?'<div class="warn">Велика розбіжність із ринком. Модель може переоцінювати цей варіант.</div>':'')+'</div></details></article>'}
+const hist=tab===2,current=x.policy===data.policy
+let result=x.score?'<b class="'+(x.hit?'hit':'miss')+'">'+esc(x.score)+' · '+(x.hit?'Влучання':'Промах')+'</b>':x.void?'Перенесено, не враховуємо':Date.parse(x.start)<=Date.now()?'Чекаємо результат':'До старту'
+return '<article class="card"><div class="meta row"><span>'+esc(leagues[x.div]||x.div)+'</span><strong>'+short(x.start)+' · '+clock(x.start)+'</strong></div><div class="teams">'+team(x.home)+team(x.away)+'</div><div class="pick row">'+market[x.key]+'<b>'+(hist?num(x.odds):'від '+num(x.floor))+'</b></div>'
++(!hist&&isNum(x.best)&&x.best>=x.floor?'<div class="note">Найвища ціна серед контор уже '+num(x.best)+'</div>':'')
++'<div class="foot"><span>'+(hist?'Мін. коеф. '+num(x.floor)+(current?'':' за старим правилом'):'Середня ціна '+num(x.odds))+'</span>'+(hist?result:isNum(x.market)?'<b>Ринок '+pct(x.market)+'</b>':'')+'</div><details><summary>Деталі оцінки</summary><div class="inner">'
++(isNum(x.market)?row('Ринкова ймовірність',pct(x.market))+row('Справедлива ціна',num(1/x.market))+row('Очікування за середньою ціною',sign(x.market*x.odds-1,pct)):'')
++(isNum(x.best)?row('Найвища ціна серед контор',num(x.best)):'')
++(isNum(x.close)?row('Середня ціна перед матчем',num(x.close)):'')
++(x.p?row('Модель, для довідки',pct(Math.min(...x.p))+' - '+pct(Math.max(...x.p))):'')
++row('Перший запис',short(x.seen)+' · '+clock(x.seen))+'</div></details></article>'}
+function empty(hist,target){
+if(hist)return 'Таких записів поки немає.'
+if(!data.source_ok)return 'Джерело не віддало календар, тому список може бути неповним. Це збій, а не порожній день.'
+const d=data.days[day(target)]
+if(!d)return 'На цю дату ще немає звіту.'
+if(!d.matches)return 'На час сканування матчів попереду на цю дату не було.'
+const why=[[d.noline,'без лінії від 1,75, яку ринок оцінює щонайменше в 50%'],[d.noprice,'без цін у джерелі'],[d.limit,'понад ліміт трьох на день']].filter(([n])=>n>0).map(([n,t])=>n+' '+t)
+return 'На час сканування попереду було матчів: '+d.matches+'. Ліній для показу немає.'+(why.length?' Причини: '+why.join(', ')+'.':'')}
 function render(){
 if(!data)return
 tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===tab))
-const today=day(Date.now()),target=new Date(today+'T12:00Z').getTime()+(tab===1?86400000:0),hist=tab===2,archive=hist&&$('filter').value==='archive',history=data.history.filter(x=>archive?!x.policy:x.policy===policy),closed=history.filter(x=>x.score),hits=closed.filter(x=>x.hit).length
-let rows=hist?[...history].sort((a,b)=>Date.parse(b.start)-Date.parse(a.start)):data.picks.filter(x=>x.policy===policy&&day(x.start)===day(target)&&Date.parse(x.start)>Date.now())
-$('title').textContent=hist?(archive?'Архів до зміни фільтра':'Перші оцінки'):date(target,{weekday:'long',day:'numeric',month:'long'}).replace(/^./,s=>s.toUpperCase())
-$('stats').innerHTML=(hist?[[history.length,'У журналі'],[closed.length,'Завершено'],[hits,'Влучань']]:[[data.matches,'Матчів за 2 дні'],[data.leagues.length,'Ліг'],[rows.length,'На дату']]).map(([n,l])=>'<span><b>'+n+'</b>'+l+'</span>').join('')
-let stale=Date.now()-Date.parse(data.updated)>13*3600000
+const now=Date.now(),today=day(now),target=new Date(today+'T12:00Z').getTime()+(tab===1?24*HOUR:0),hist=tab===2,archive=hist&&$('filter').value==='archive',history=data.history.filter(x=>archive?x.policy!==data.policy:x.policy===data.policy),closed=history.filter(x=>x.score),hits=closed.filter(x=>x.hit).length,profit=closed.reduce((s,x)=>s+(x.hit?x.odds-1:-1),0)
+let rows=hist?[...history].sort((a,b)=>Date.parse(b.start)-Date.parse(a.start)):data.picks.filter(x=>day(x.start)===day(target)&&Date.parse(x.start)>now)
+$('title').textContent=hist?(archive?'Архів старих правил':'Перші ціни й результати'):date(target,{weekday:'long',day:'numeric',month:'long'}).replace(/^./,s=>s.toUpperCase())
+$('stats').innerHTML=(hist?[[history.length,'У журналі'],[hits+' з '+closed.length,'Влучань'],[closed.length?sign(profit,num):'0','Одиниць']]:[[data.matches,'Матчів за 2 дні'],[data.leagues.length,'Ліг'],[rows.length,'На дату']]).map(([n,l])=>'<span><b>'+n+'</b>'+l+'</span>').join('')
+const stale=now-Date.parse(data.updated)>13*HOUR,age=data.prices?Math.floor((now-Date.parse(data.prices))/HOUR):null,old=age===null||age>=24
 $('status').className=offline||stale||data.errors.length?'bad':''
-$('status').textContent=(offline?'Збережена копія':stale?'Дані застаріли':'Оновлено')+' '+short(data.updated)+' о '+data.updated.slice(11,16)+' · Київ'+(data.errors.length?' · Неповні дані':'')
+$('status').textContent=(offline?'Збережена копія звіту від ':stale?'Звіт застарів, останній був ':'Проскановано ')+short(data.updated)+' о '+clock(data.updated)+(data.errors.length?' · Джерело віддало не всі дані':'')
+$('prices').hidden=hist||!old
+$('prices').textContent=age===null?'Час цін невідомий. Обов’язково звір коефіцієнт у VBET.':'Ціни зібрано '+short(data.prices)+' о '+clock(data.prices)+', це '+(age<48?age+' год тому':Math.floor(age/24)+' дн. тому')+'. Обов’язково звір коефіцієнт у VBET.'
 let f=$('filter').value
-if(hist)rows=rows.filter(x=>!f||archive||(f==='open'?!x.score:f==='done'?x.score:f==='win'?x.hit:x.hit===false))
+if(hist)rows=rows.filter(x=>!f||archive||(f==='open'?!x.score&&!x.void:f==='done'?x.score:f==='win'?x.hit:x.hit===false))
 else if(f==='time')rows.sort((a,b)=>Date.parse(a.start)-Date.parse(b.start))
-else if(f==='odds')rows.sort((a,b)=>a.odds-b.odds)
-$('info').textContent=hist?'Результати за основний час · '+(closed.length?pct(hits/closed.length)+' влучань':'ще немає фінальних рахунків'):'Модель від 55% · Ринок без маржі від 50% · Різниця до 10 в.п.'
-$('list').innerHTML=rows.map(card).join('')||'<div class="card empty">'+(hist?'Таких записів поки немає.':'На цю дату немає майбутніх матчів, які пройшли фільтр.')+'</div>'
+else if(f==='odds')rows.sort((a,b)=>b.floor-a.floor)
+const known=closed.filter(x=>isNum(x.close))
+$('info').textContent=!hist?'Бери лінію, лише якщо VBET дає не менше за число на картці.':!closed.length?'Ще немає фінальних рахунків.':'Влучань '+pct(hits/closed.length)+', для нуля потрібно '+pct(closed.length/closed.reduce((s,x)=>s+x.odds,0))+'. Результат '+sign(profit/closed.length,pct)+' зі ставки за середньою ціною.'+(known.length?' Перша ціна проти ціни перед матчем: '+sign(known.reduce((s,x)=>s+x.odds/x.close-1,0)/known.length,pct)+'.':'')
+$('list').innerHTML=rows.map(card).join('')||'<div class="card empty">'+empty(hist,target)+'</div>'
 }
 function change(i){
 tab=i
-$('filter').replaceChildren(...(i===2?[['','Усі записи'],['open','Відкриті'],['done','Завершені'],['win','Влучання'],['lost','Промахи'],['archive','Старий відбір']]:[['','За оцінкою EV'],['time','За часом'],['odds','За коефіцієнтом']]).map(([k,v])=>new Option(v,k)))
+$('filter').replaceChildren(...(i===2?[['','Усі записи'],['open','Відкриті'],['done','Завершені'],['win','Влучання'],['lost','Промахи'],['archive','Старі правила']]:[['','За порядком сканера'],['time','За часом'],['odds','За мін. коефіцієнтом']]).map(([k,v])=>new Option(v,k)))
 render()}
 tabs.forEach((b,i)=>b.onclick=()=>change(i));$('filter').onchange=render
 async function refresh(){
 if($('refresh').disabled)return
 $('refresh').disabled=true
-let old=data
+let fresh=false
 try{
 for(const url of ['https://raw.githubusercontent.com/igorsamcenko/stavky/main/dashboard.json','https://api.github.com/repos/igorsamcenko/stavky/contents/dashboard.json','./snapshot.json']){
 try{
 let r=await fetch(url,{cache:'no-store',headers:{Accept:'application/vnd.github.raw+json'},signal:AbortSignal.timeout(6500)})
 if(!r.ok)continue
 let d=await r.json()
-if(d.policy!==policy||!Array.isArray(d.history)||!Array.isArray(d.picks)||!d.updated)continue
-if(!data||d.updated>=data.updated)data=d
-offline=url.startsWith('.')||data.updated>d.updated
-try{localStorage.setItem('stavky1',JSON.stringify(data))}catch{}
-if(!offline)break
+if(!valid(d))continue
+if(!data||Date.parse(d.updated)>=Date.parse(data.updated)){data=d;try{localStorage.setItem(KEY,JSON.stringify(d))}catch{}}
+if(!url.startsWith('.')&&data===d){fresh=true;break}
 }catch{}
 }
-if(data===old)offline=true
-if(data)render();else $('status').textContent='Не вдалося отримати звіт. Спробуй оновити.'
+offline=!fresh
+if(data)render();else{$('status').className='bad';$('status').textContent='Не вдалося отримати звіт. Перевір інтернет і натисни «Оновити».'}
 }finally{$('refresh').disabled=false}}
 $('refresh').onclick=refresh
-try{data=JSON.parse(localStorage.getItem('stavky1'))}catch{}
+try{const saved=JSON.parse(localStorage.getItem(KEY));if(valid(saved))data=saved;else localStorage.removeItem(KEY);localStorage.removeItem('stavky1')}catch{}
 change(0);refresh()
 setInterval(()=>{if(!document.hidden&&!document.querySelector('details[open]'))refresh()},300000)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()})

@@ -1,7 +1,8 @@
 """Pre-match research only. No bookmaker account or payment interface."""
 import csv, io, json, math, time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.request import urlopen
 from zoneinfo import ZoneInfo
@@ -13,22 +14,41 @@ FIX = BASE + "fixtures.csv"
 DIV = "E0 E1 E2 E3 EC SC0 SC1 SC2 SC3 D1 D2 I1 I2 SP1 SP2 F1 F2 N1 P1 B1 T1 G1".split()
 MARKETS = dict(zip(["H","D","A",">2.5","<2.5"], ["П1","Х","П2","ТБ 2,5","ТМ 2,5"]))
 
+SCHEMA = 2                # формат dashboard.json, його перевіряє web/index.html
+POLICY = "market-v2"      # версія правила відбору, старі версії йдуть в архів
+MIN_ODDS = 1.75
+MIN_MARKET = .50
+RESERVE = 1.01            # ціна має бути на 1% вищою за справедливу ринкову
+PER_DAY = 3
+MOVED_DAYS = 2            # пізніше перенесення не розраховуємо
+
+
+class Rows(list):
+    """CSV rows plus the time the source file was last changed (or None)."""
+    modified = None
+
 
 def fetch(url):
     for attempt in range(3):
         try:
             with urlopen(url, timeout=15) as f:
                 data = f.read(5000000)
+                modified = f.headers.get("Last-Modified")
             try:
                 raw = data.decode("utf-8-sig")
             except UnicodeDecodeError:
                 raw = data.decode("cp1252")
-            rows = csv.DictReader(io.StringIO(raw))
+            reader = csv.DictReader(io.StringIO(raw))
             required = {"Date","HomeTeam","AwayTeam","Div"}
             required |= {"Time","AvgH"} if url == FIX else {"FTHG","FTAG"}
-            if not required.issubset(rows.fieldnames or []):
+            if not required.issubset(reader.fieldnames or []):
                 raise ValueError("CSV schema")
-            return [r for r in rows if r["Div"]]
+            rows = Rows(r for r in reader if r["Div"])
+            try:
+                rows.modified = parsedate_to_datetime(modified).astimezone(KYIV)
+            except (TypeError, ValueError):
+                pass
+            return rows
         except (OSError, ValueError):
             if attempt == 2:
                 raise
@@ -53,6 +73,28 @@ def outcomes(h,a):
     return (h>a,h==a,h<a,h+a>2,h+a<3)
 
 
+def price(row, column):
+    try:
+        value = float(row.get(column) or 0)
+    except (TypeError, ValueError):
+        return None
+    return value if 1 < value < 1000 else None
+
+
+def market_probability(row, key, prefix="Avg"):
+    """Average price of one side with the margin removed proportionally."""
+    group = ("H", "D", "A") if key in ("H", "D", "A") else (">2.5", "<2.5")
+    prices = {side: price(row, prefix+side) for side in group}
+    if not all(prices.values()):
+        return None
+    return (1/prices[key])/sum(1/p for p in prices.values())
+
+
+def floor_price(market):
+    """Lowest price worth taking: fair market price plus the reserve, rounded up."""
+    return max(MIN_ODDS, math.ceil(100*RESERVE/market-1e-9)/100)
+
+
 def probabilities(x,y):
     def poisson(rate):
         return [math.exp(-rate)*rate**i/math.factorial(i) for i in range(24)]
@@ -64,30 +106,12 @@ def probabilities(x,y):
     return p
 
 
-POLICY = "probability-v1"
-
-
-def market_probability(row, key):
-    group = ("H", "D", "A") if key in ("H", "D", "A") else (">2.5", "<2.5")
-    try:
-        prices = {side: float(row["Avg"+side]) for side in group}
-    except (KeyError, TypeError, ValueError):
-        return None
-    if not all(1 < price < 1000 for price in prices.values()):
-        return None
-    return (1/prices[key])/sum(1/price for price in prices.values())
-
-
-def eligible(ps, market):
-    return (market is not None and market >= .50 and min(ps) >= .55
-            and max(abs(p-market) for p in ps) <= .10 + 1e-12)
-
-
-def evaluate(r, games):
-    home = [g[3:] for g in games if g[1]==r["HomeTeam"]]
-    away = [g[3:] for g in games if g[2]==r["AwayTeam"]]
+def model(r, games):
+    """Two Poisson estimates, shown for reference only. They never select a line."""
+    home = [g[3:5] for g in games if g[1]==r["HomeTeam"]]
+    away = [g[3:5] for g in games if g[2]==r["AwayTeam"]]
     if min(len(home),len(away)) < 6 or len(games)<50:
-        return []
+        return None
     means = [sum(g[i+3] for g in games)/len(games) for i in range(2)]
     models = []
     for prior in (5,15):
@@ -97,31 +121,58 @@ def evaluate(r, games):
                 return (sum(s[i] for s in sample)+prior*m)/(len(sample)+prior)
             rates.append(rate(home)*rate(away)/max(m,0.1))
         models.append(probabilities(*rates))
-    lines = []
-    for k,key in enumerate(MARKETS):
-        try:
-            odds = float(r.get("Avg"+key) or 0)
-        except ValueError:
-            continue
-        if not 1.75 <= odds < 100:
-            continue
-        ps = [p[k] for p in models]
-        market = market_probability(r, key)
-        if not eligible(ps, market):
-            continue
-        low,high = min(ps)*odds-1,max(ps)*odds-1
-        if low>1e-12:
-            lines.append(dict(key=key, market=market, policy=POLICY, odds=odds, p=ps, low=low, spread=high-low,
-                              risk=1-ps[0], floor=max(175,math.floor(100/min(ps)+1e-10)+1)/100))
-    return sorted(lines,key=rank)
+    return models
+
+
+def quote(r, key):
+    """Current numbers for one line, or None when its market is incomplete."""
+    odds, market = price(r, "Avg"+key), market_probability(r, key)
+    if not odds or not market:
+        return None
+    return dict(odds=odds, market=market, floor=floor_price(market), best=price(r, "Max"+key))
 
 
 def rank(x):
-    return (-x["low"],x["spread"],x["risk"],x.get("id",""),x["key"])
+    # спершу лінії, де хоч одна контора вже платить не менше за мінімум, далі за ймовірністю
+    return (not (x["best"] and x["best"] >= x["floor"]), -x["market"], x.get("id",""), x["key"])
+
+
+def evaluate(r):
+    """Best line of a match, or the reason there is none."""
+    lines = [dict(q, key=key) for key in MARKETS if (q := quote(r, key))]
+    if not lines:
+        return None, "noprice"
+    lines = [x for x in lines if x["odds"] >= MIN_ODDS and x["market"] >= MIN_MARKET]
+    return (min(lines, key=rank), None) if lines else (None, "noline")
+
+
+def same_pair(x, div, s, home, away):
+    return (x["div"],x["season"],x["home"],x["away"]) == (div,s,home,away)
+
+
+def settle(x, games, stamp):
+    """Result on the planned date or up to MOVED_DAYS later. Anything later is void."""
+    planned = date.fromisoformat(x["date"])
+    for g in sorted((g for g in games if g[1:3]==(x["home"],x["away"]) and g[0]>=planned), key=lambda g:g[0]):
+        if (g[0]-planned).days > MOVED_DAYS:
+            break
+        x.update(score=f"{g[3]}:{g[4]}", hit=outcomes(g[3],g[4])[list(MARKETS).index(x["key"])], checked=stamp)
+        close = price(g[5], "AvgC"+x["key"])
+        if close:
+            x["close"] = close
+        return
+    # ліга вже зіграла матчі через тиждень після дати, а результату немає
+    if any((g[0]-planned).days > MOVED_DAYS+7 for g in games):
+        x.update(void=True, checked=stamp)
+
+
+def is_open(x):
+    return "score" not in x and not x.get("void")
 
 
 def scan(now, journal, load=fetch, dashboard=None):
-    errors, pending, history, picks = [], {}, {}, []
+    dashboard = {} if dashboard is None else dashboard
+    errors, pending, history = [], {}, {}
     stamp = now.isoformat(timespec="minutes")
     def read(url):
         try:
@@ -130,8 +181,12 @@ def scan(now, journal, load=fetch, dashboard=None):
             errors.append(url)
             return []
     fixtures = read(FIX)
+    source_ok = bool(fixtures)
     if not fixtures and FIX not in errors:
         errors.append("Порожній календар")
+    modified = getattr(fixtures, "modified", None)
+    # якщо календар недоступний, лишається час цін з попереднього звіту
+    prices = (modified.isoformat(timespec="minutes") if modified else None) if source_ok else dashboard.get("prices")
     for r in fixtures:
         div = r["Div"]
         if div not in DIV:
@@ -144,9 +199,7 @@ def scan(now, journal, load=fetch, dashboard=None):
         if now < start and start.date() <= now.date()+timedelta(days=1):
             pending[(div,start,r["HomeTeam"],r["AwayTeam"])] = r
     needed = {(d,season(t.date())) for d,t,h,a in pending}
-    for x in journal.values():
-        if "score" not in x:
-            needed.add((x["div"],x["season"]))
+    needed |= {(x["div"],x["season"]) for x in journal.values() if is_open(x)}
     with ThreadPoolExecutor(max_workers=3) as pool:
         sources = {(d,s):pool.submit(read, BASE+f"mmz4281/{s}/{d}.csv") for d,s in needed}
     for d,s in sorted(needed):
@@ -155,57 +208,79 @@ def scan(now, journal, load=fetch, dashboard=None):
             if r["Div"]!=d or not r["FTHG"] or not r["FTAG"]:
                 continue
             try:
-                games.append((day(r["Date"]),r["HomeTeam"],r["AwayTeam"],int(r["FTHG"]),int(r["FTAG"])))
+                games.append((day(r["Date"]),r["HomeTeam"],r["AwayTeam"],int(r["FTHG"]),int(r["FTAG"]),r))
             except (ValueError,TypeError):
                 errors.append(f"{d} - помилка результату")
         history[d,s] = games
     for x in journal.values():
-        if "score" in x or datetime.fromisoformat(x["start"]) >= now:
-            continue
-        for dt,h,a,i,j in history[x["div"],x["season"]]:
-            if (dt.isoformat(),h,a)==(x["date"],x["home"],x["away"]):
-                hit = outcomes(i,j)[list(MARKETS).index(x["key"])]
-                x.update(score=f"{i}:{j}",hit=hit,checked=stamp)
-                break
+        if is_open(x) and datetime.fromisoformat(x["start"]) < now:
+            settle(x, history[x["div"],x["season"]], stamp)
+
+    today = [(now.date()+timedelta(days=i)).isoformat() for i in (0,1)]
+    days = {d:dict(matches=0,noprice=0,noline=0,limit=0) for d in today}
+    candidates = {d:[] for d in today}
+    current = {}
     for (d,t,h,a),r in pending.items():
-        s = season(t.date())
+        s, planned = season(t.date()), day(r["Date"])
+        key = t.date().isoformat()
+        days[key]["matches"] += 1
+        old = next((x for x in journal.values() if x.get("policy")==POLICY and same_pair(x,d,s,h,a)
+                    and abs((planned-date.fromisoformat(x["date"])).days)<=MOVED_DAYS), None)
+        if old:
+            old["start"] = t.isoformat()
+            current[old["id"]] = quote(r, old["key"])
+            continue
+        line, reason = evaluate(r)
+        if reason:
+            days[key][reason] += 1
+            continue
         games = [g for g in history[d,s] if g[0]<now.astimezone(UK).date()]
-        lines = evaluate(r,games)
-        if lines:
-            picks.append(dict(**lines[0],id=f"{d}|{s}|{h}|{a}|{POLICY}|{lines[0]['key']}",div=d,season=s,home=h,away=a,
-                              start=t.isoformat(),date=day(r["Date"]).isoformat(),seen=stamp))
+        estimate = model(r, games)
+        k = list(MARKETS).index(line["key"])
+        candidates[key].append(dict(line, policy=POLICY, p=[p[k] for p in estimate] if estimate else None,
+                                    id=f"{POLICY}|{d}|{planned}|{h}|{a}", div=d, season=s, home=h, away=a,
+                                    start=t.isoformat(), date=planned.isoformat(), seen=stamp, prices=prices))
+
     report = ["# СТАВКИ | Спостереження",stamp,
               f"Матчів у вікні - {len(pending)}. Ліги - {', '.join(sorted(set(k[0] for k in pending))) or 'немає'}.",
-              "[Football-Data](https://www.football-data.co.uk/matches.php) - середні ціни. Час котирування, VBET і склади не перевірено. Рекомендацій немає."]
-    report.append("Фільтр спостережень - обидві оцінки від 55%, ринок без маржі від 50%, розбіжність до 10 в.п.")
+              f"[Football-Data](https://www.football-data.co.uk/matches.php) - середні ціни. Файл цін від {prices or 'невідомого часу'}. VBET і склади не перевірено. Рекомендацій немає.",
+              "Це орієнтири за ринковою ціною. Лінія має сенс лише за коефіцієнтом, не нижчим за мінімальний."]
     selected = []
-    for offset in (0,1):
-        date = now.date()+timedelta(days=offset)
-        group = sorted([x for x in picks if datetime.fromisoformat(x["start"]).date()==date],key=rank)[:3]
-        report.append(f"## {date}")
-        if not group:
-            report.append("Немає кандидатів за доступними даними.")
-        for x in group:
+    for d in today:
+        taken = [x for x in journal.values() if x.get("policy")==POLICY and x["start"][:10]==d]
+        free = max(0, PER_DAY-len(taken))
+        fresh = sorted(candidates[d], key=rank)
+        days[d]["limit"] = len(fresh[free:])
+        for x in fresh[:free]:
+            journal[x["id"]] = x
+        # у списку дня свіжа ціна, а в журналі лишається перша
+        shown = [dict(x, **(current.get(x["id"]) or {})) for x in taken+fresh[:free]
+                 if datetime.fromisoformat(x["start"]) > now and is_open(x)]
+        report.append(f"## {d}")
+        if not shown:
+            report.append("Немає ліній за доступними даними.")
+        for x in sorted(shown, key=rank):
             selected.append(x)
-            journal.setdefault(x["id"],x)
-            report.append(f"- {x['start'][11:16]} {x['div']} {x['home']} - {x['away']} | {MARKETS[x['key']]} {x['odds']:.2f} | мін. {x['floor']:.2f} | ринок {x['market']:.1%} | модель {min(x['p']):.1%} - {max(x['p']):.1%} | EV {x['low']:.1%} ... {x['low']+x['spread']:.1%}")
+            report.append(f"- {x['start'][11:16]} {x['div']} {x['home']} - {x['away']} | {MARKETS[x['key']]} | мін. {x['floor']:.2f} | середня {x['odds']:.2f} | ринок {x['market']:.1%}")
     active = [x for x in journal.values() if x.get("policy")==POLICY]
     done = [x for x in active if "score" in x]
-    report.append(f"Новий фільтр - {len(active)}. Закрито - {len(done)}, влучань - {sum(x['hit'] for x in done)}.")
+    profit = sum(x["odds"]-1 if x["hit"] else -1 for x in done)
+    report.append(f"Чинне правило - {len(active)}. Закрито - {len(done)}, влучань - {sum(x['hit'] for x in done)}, результат за середньою ціною {profit:+.2f} од.")
     if errors:
         report.append("**Неповні дані** - "+", ".join(sorted(set(errors))))
-    if dashboard is not None:
-        dashboard.update(policy=POLICY, updated=stamp, matches=len(pending), leagues=sorted({k[0] for k in pending}),
-                         picks=selected, history=list(journal.values()), errors=sorted(set(errors)))
+    dashboard.clear()
+    dashboard.update(schema=SCHEMA, policy=POLICY, updated=stamp, prices=prices, source_ok=source_ok,
+                     matches=len(pending), leagues=sorted({k[0] for k in pending}), days=days,
+                     picks=selected, history=list(journal.values()), errors=sorted(set(errors)))
     return "\n\n".join(report)+"\n", errors
 
 
 if __name__ == "__main__":
-    file = Path("watch.json")
+    file, board = Path("watch.json"), Path("dashboard.json")
     journal = json.loads(file.read_text()) if file.exists() else {}
-    dashboard = {}
+    dashboard = json.loads(board.read_text()) if board.exists() else {}
     report,errors = scan(datetime.now(KYIV),journal,dashboard=dashboard)
-    Path("dashboard.json").write_text(json.dumps(dashboard, ensure_ascii=False)+"\n")
+    board.write_text(json.dumps(dashboard, ensure_ascii=False)+"\n")
     file.write_text(json.dumps(journal,ensure_ascii=False,indent=2)+"\n")
     Path("REPORT.md").write_text(report)
     print(report)
