@@ -180,5 +180,110 @@
     "start": "2026-12-27T19:30:00+02:00",
     "date": "2026-12-27",
     "seen": "2026-12-26T17:21+02:00"
+  },
+  "market-v2|B1|2026-12-26|RAAL La Louviere|Beveren": {
+    "odds": 1.75,
+    "market": 0.5295698924731183,
+    "floor": 1.91,
+    "best": 1.8,
+    "key": ">2.5",
+    "policy": "market-v2",
+    "p": [
+      0.6306223362544259,
+      0.629627111921732
+    ],
+    "id": "market-v2|B1|2026-12-26|RAAL La Louviere|Beveren",
+    "div": "B1",
+    "season": "2627",
+    "home": "RAAL La Louviere",
+    "away": "Beveren",
+    "start": "2026-12-26T21:45:00+02:00",
+    "date": "2026-12-26",
+    "seen": "2026-12-26T17:42+02:00",
+    "prices": "2026-12-24T16:45+02:00"
+  },
+  "market-v2|E0|2026-12-26|Newcastle|Man City": {
+    "odds": 1.84,
+    "market": 0.5097804613372658,
+    "floor": 1.99,
+    "best": 1.88,
+    "key": "A",
+    "policy": "market-v2",
+    "p": [
+      0.4854063856519469,
+      0.40133047230578356
+    ],
+    "id": "market-v2|E0|2026-12-26|Newcastle|Man City",
+    "div": "E0",
+    "season": "2627",
+    "home": "Newcastle",
+    "away": "Man City",
+    "start": "2026-12-26T22:00:00+02:00",
+    "date": "2026-12-26",
+    "seen": "2026-12-26T17:42+02:00",
+    "prices": "2026-12-24T16:45+02:00"
+  },
+  "market-v2|B1|2026-12-27|Gent|Antwerp": {
+    "odds": 1.75,
+    "market": 0.5320855614973262,
+    "floor": 1.9,
+    "best": 1.8,
+    "key": ">2.5",
+    "policy": "market-v2",
+    "p": [
+      0.5876499504364975,
+      0.603997202083072
+    ],
+    "id": "market-v2|B1|2026-12-27|Gent|Antwerp",
+    "div": "B1",
+    "season": "2627",
+    "home": "Gent",
+    "away": "Antwerp",
+    "start": "2026-12-27T19:30:00+02:00",
+    "date": "2026-12-27",
+    "seen": "2026-12-26T17:42+02:00",
+    "prices": "2026-12-24T16:45+02:00"
+  },
+  "market-v2|P1|2026-12-27|Santa Clara|Estrela": {
+    "odds": 1.75,
+    "market": 0.5308310991957105,
+    "floor": 1.91,
+    "best": 1.8,
+    "key": "<2.5",
+    "policy": "market-v2",
+    "p": [
+      0.37508505843055906,
+      0.4167922993153821
+    ],
+    "id": "market-v2|P1|2026-12-27|Santa Clara|Estrela",
+    "div": "P1",
+    "season": "2627",
+    "home": "Santa Clara",
+    "away": "Estrela",
+    "start": "2026-12-27T17:30:00+02:00",
+    "date": "2026-12-27",
+    "seen": "2026-12-26T17:42+02:00",
+    "prices": "2026-12-24T16:45+02:00"
+  },
+  "market-v2|I2|2026-12-27|Modena|Palermo": {
+    "odds": 1.79,
+    "market": 0.5188172043010751,
+    "floor": 1.95,
+    "best": 1.85,
+    "key": ">2.5",
+    "policy": "market-v2",
+    "p": [
+      0.574431753264768,
+      0.5553615691351772
+    ],
+    "id": "market-v2|I2|2026-12-27|Modena|Palermo",
+    "div": "I2",
+    "season": "2627",
+    "home": "Modena",
+    "away": "Palermo",
+    "start": "2026-12-27T13:30:00+02:00",
+    "date": "2026-12-27",
+    "seen": "2026-12-26T17:42+02:00",
+    "prices": "2026-12-24T16:45+02:00"
   }
 }
