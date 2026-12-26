@@ -98,7 +98,7 @@ def rank(x):
     return (-x["low"],x["spread"],x["risk"],x.get("id",""),x["key"])
 
 
-def scan(now, journal, load=fetch):
+def scan(now, journal, load=fetch, dashboard=None):
     errors, pending, history, picks = [], {}, {}, []
     stamp = now.isoformat(timespec="minutes")
     def read(url):
@@ -155,6 +155,7 @@ def scan(now, journal, load=fetch):
     report = ["# СТАВКИ | Спостереження",stamp,
               f"Матчів у вікні - {len(pending)}. Ліги - {', '.join(sorted(set(k[0] for k in pending))) or 'немає'}.",
               "[Football-Data](https://www.football-data.co.uk/matches.php) - середні ціни. Час котирування, VBET і склади не перевірено. Рекомендацій немає."]
+    selected = []
     for offset in (0,1):
         date = now.date()+timedelta(days=offset)
         group = sorted([x for x in picks if datetime.fromisoformat(x["start"]).date()==date],key=rank)[:3]
@@ -162,19 +163,25 @@ def scan(now, journal, load=fetch):
         if not group:
             report.append("Немає кандидатів за доступними даними.")
         for x in group:
+            selected.append(x)
             journal.setdefault(x["id"],x)
             report.append(f"- {x['start'][11:16]} {x['div']} {x['home']} - {x['away']} | {MARKETS[x['key']]} {x['odds']:.2f} | мін. {x['floor']:.2f} | EV {x['low']:.1%} ... {x['low']+x['spread']:.1%}")
     done = [x for x in journal.values() if "score" in x]
     report.append(f"Перші спостереження - {len(journal)}. Закрито - {len(done)}, влучань - {sum(x['hit'] for x in done)}.")
     if errors:
         report.append("**Неповні дані** - "+", ".join(sorted(set(errors))))
+    if dashboard is not None:
+        dashboard.update(updated=stamp, matches=len(pending), leagues=sorted({k[0] for k in pending}),
+                         picks=selected, history=list(journal.values()), errors=sorted(set(errors)))
     return "\n\n".join(report)+"\n", errors
 
 
 if __name__ == "__main__":
     file = Path("watch.json")
     journal = json.loads(file.read_text()) if file.exists() else {}
-    report,errors = scan(datetime.now(KYIV),journal)
+    dashboard = {}
+    report,errors = scan(datetime.now(KYIV),journal,dashboard=dashboard)
+    Path("dashboard.json").write_text(json.dumps(dashboard, ensure_ascii=False)+"\n")
     file.write_text(json.dumps(journal,ensure_ascii=False,indent=2)+"\n")
     Path("REPORT.md").write_text(report)
     print(report)

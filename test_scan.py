@@ -70,3 +70,14 @@ class Tests(unittest.TestCase):
         j = {}
         scan(self.now, j, load)
         self.assertEqual(len(j), 3)
+
+    def test_dashboard(self):
+        j, data = {}, {}
+        scan(self.now, j, self.load, data)
+        self.r["AvgH"]="2.5"
+        scan(self.now, j, self.load, data)
+        self.assertEqual(data["history"][0]["odds"],2.1)
+        self.assertEqual(data["picks"][0]["odds"],2.5)
+        scan(kickoff(self.r), j, self.load, data)
+        self.assertFalse(data["picks"])
+        self.assertEqual(len(data["history"]),1)
