@@ -2,7 +2,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {update} from './odds.mjs'
+import {update,report} from './odds.mjs'
 
 const KEY='0123456789abcdef0123456789abcdef',NOW=Date.parse('2026-12-26T20:45:00+02:00'),HOUR=3600000
 const pick=(o={})=>({id:'a',key:'>2.5',div:'B1',home:'Gent',away:'Antwerp',start:'2026-12-27T19:30:00+02:00',odds:1.75,best:1.8,market:.532,floor:1.9,...o})
@@ -52,3 +52,12 @@ test('ключ доступний одному кроку й не запуска
 const y=readFileSync(new URL('./.github/workflows/scan.yml',import.meta.url),'utf8')
 assert.equal(y.split('\n').filter(l=>l.includes('secrets.')).length,1);assert.ok(!/pull_request/.test(y))
 assert.match(y,/ODDS_API_KEY: \$\{\{ secrets\.STAVKY \|\| secrets\.ODDS_API_KEY \}\}\n\s+run: node odds\.mjs/)})
+test('порожня відповідь не стирає ціну, якій менше доби',async()=>{
+const live={at:NOW-5*HOUR,n:9,pin:true,odds:2,best:2,market:.5,floor:2.02}
+for(const server of [()=>reply([]),()=>reply([event({bookmakers:[]})]),()=>reply({error_code:'UNKNOWN_SPORT'},{status:404})]){
+assert.deepEqual({...(await run([pick()],server,{previous:{picks:[pick({live})]}})).live[0]},live)
+assert.ok((await run([pick()],server,{previous:{picks:[pick({live:{...live,at:NOW-25*HOUR}})]}})).live[0].why)}})
+test('звіт дописує свіжі ціни й позначає ймовірність нижче 50%',async()=>{
+const r=await run([pick(),pick({id:'b',home:'Genk',away:'Westerlo'})],()=>reply([event({bookmakers:[book('pinnacle',2.1,1.8)]})]))
+const text=report(r.board);assert.match(text,/Gent - Antwerp \| >2\.5 \| мін\. 2\.19 \| Pinnacle 2\.10 \| імовірність 46\.2% \(нижче 50%\) \| 2026-12-26 20:45/);assert.doesNotMatch(text,/Genk/)
+assert.equal(report({picks:[pick()]}),'')})

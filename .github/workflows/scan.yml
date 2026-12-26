@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
       - name: Тести сканера
@@ -30,7 +30,6 @@ jobs:
           status=0
           python3 scan.py || status=$?
           echo "status=$status" >> "$GITHUB_OUTPUT"
-          if [ -f REPORT.md ]; then cat REPORT.md >> "$GITHUB_STEP_SUMMARY"; fi
       # Ключ видно лише цьому кроку. Без ключа крок нічого не змінює, збій не зупиняє сканування
       - name: Свіжі ціни
         continue-on-error: true
@@ -43,6 +42,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           rm -f dashboard.json.new
+          if [ -f REPORT.md ]; then cat REPORT.md >> "$GITHUB_STEP_SUMMARY"; fi
           git add REPORT.md watch.json dashboard.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Оновлення спостережень"
@@ -54,7 +54,6 @@ jobs:
           echo "Не вдалося записати результати" >&2
           exit 1
       - name: Публікація сторінки
-        if: github.event_name != 'schedule'
         run: |
           git fetch --depth=1 origin gh-pages
           git worktree add ../site FETCH_HEAD

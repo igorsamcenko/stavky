@@ -203,3 +203,22 @@ assert.match((await live(none,{server:{...old,picks:[{...line,live:{why:'match',
 // Телефон із ключем: свіжу ціну сканера не перепитує, стару оновлює
 assert.equal((await live(none,{...s({at:NOW-5*60000}),stored:withKey})).calls.length,0)
 assert.match((await live(()=>reply([event()]),{...s({}),stored:withKey})).list,/Ціна Pinnacle 2,00/)})
+test('імовірність нижче 50% за свіжою ціною позначено, лінія в кінці списку',async()=>{
+const l=(market,floor,best=1.8)=>({at:NOW-60000,n:9,pin:true,odds:1.97,best,market,floor})
+const picks=[{...line,id:'1',home:'Нижче',live:l(.494,2.05,2.06)},{...line,id:'2',home:'Звичайна',live:l(.52,1.95)},{...line,id:'3',home:'Платять',live:l(.51,1.99,2)}]
+const p=await live(()=>assert.fail(),{server:{...old,picks},stored:{}})
+assert.equal(p.list.split('нижче порогу 50%').length,2);assert.match(p.list,/Імовірність зараз 49,4%/)
+const at=['Платять','Звичайна','Нижче'].map(s=>p.list.indexOf(s));assert.deepEqual(at,[...at].sort((a,b)=>a-b))})
+test('порожня відповідь на телефоні не стирає недавню ціну',async()=>{
+const first=await live(()=>reply([event()]))
+const p=await live(()=>reply([]),{stored:first.store,now:NOW+20*60000})
+assert.equal(p.calls.length,1);assert.match(p.list,/Свіжа ціна Pinnacle · 18:00/)
+assert.match((await live(()=>reply([]),{stored:first.store,now:NOW+25*3600000})).list,/^(?!.*Свіжа)/)})
+test('помилку формату ключа видно червоним, вона зникає',async()=>{
+const p=await live(()=>assert.fail(),{stored:{}}),bad=()=>{p.E['live-key'].value='abc';p.E['live-save'].onclick()}
+bad();assert.equal(p.E['live-status'].className,'bad')
+p.E['live-key'].oninput();assert.equal(p.E['live-status'].textContent,'')
+bad();p.tabs[0].onclick();assert.equal(p.E['live-status'].textContent,'')})
+test('кожна ліга сканера має назву',()=>{
+const codes=readFileSync(new URL('./scan.py',import.meta.url),'utf8').match(/^DIV = "([^"]+)"/m)[1].split(' '),names=script.match(/const leagues=\{(.*?)\}/)[1]
+for(const c of codes)assert.match(names,new RegExp('(^|,)'+c+":'[^']+ · [^']+'"))})

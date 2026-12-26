@@ -1,6 +1,6 @@
 // Крок сканера: додає в dashboard.json свіжі ціни The Odds API. Ключ бере лише зі змінної ODDS_API_KEY і ніде його не пише.
 // Розрахунок і зіставлення команд той самий, що на сторінці: блок <odds> з web/index.html.
-import {readFileSync,writeFileSync,renameSync} from 'node:fs'
+import {appendFileSync,readFileSync,writeFileSync,renameSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
 import {pathToFileURL} from 'node:url'
 import vm from 'node:vm'
@@ -26,12 +26,14 @@ for(const x of lines){
 if(before.has(lineId(x)))x.live=before.get(lineId(x))
 if(!sports[x.div]){x.live={why:'league',at:now};continue}
 const g=sports[x.div]+'|'+kindOf(x);groups.set(g,[...(groups.get(g)||[]),x])}
+// Порожня відповідь не стирає ціну, якій менше доби: разом із нею видно її час
+const miss=(x,why)=>{const old=before.get(lineId(x));if(!old||old.why)x.live={why,at:now}}
 let fail=''
 for(const [g,list] of groups){
 if(fail||!can())break
 const [sport,kind]=g.split('|'),r=await ask(oddsPath(sport,kind,list),key)
 if(r.item)r.fail='service'
-if(r.fail==='league'){for(const x of list)x.live={why:'league',at:now};continue}
+if(r.fail==='league'){for(const x of list)miss(x,'league');continue}
 if(r.fail){fail=r.fail;break}
 pay(r,r.list.length)
 const found=events(r.list)
@@ -42,8 +44,8 @@ if(!fail&&can()&&needsExtra(w.e,w.kind,w.seen)){
 const r=await ask(extraPath(w.sport,w.e),key)
 if(r.item){pay(r,r.item.bookmakers.length);w.seen.push(...quotes(r.item,w.x.key,now,'alternate_totals'))}
 else if(r.fail==='quota'||r.fail==='key')fail=r.fail}
-w.x.live=price(w.seen,now)||{why:w.e?'books':'match',at:now}
-const pin=pinnacle(w.seen),l=w.x.live
+const got=price(w.seen,now);if(got)w.x.live=got;else miss(w.x,w.e?'books':'match')
+const pin=pinnacle(w.seen),l=got||{why:w.e?'books':'match'}
 log(`${w.x.home} - ${w.x.away}: ${w.e?`у сервісі ${w.e.home_team} - ${w.e.away_team}, `:''}${l.why?{books:'немає Pinnacle і замало контор',match:'матчу немає'}[l.why]:`${pin?'Pinnacle':'середня'} ${l.odds.toFixed(2)}, контор ${l.n}, мінімум ${l.floor.toFixed(2)}`}${pin?.upd?`, вік ціни ${Math.round((now-Date.parse(pin.upd))/60000)} хв`:''}`)}
 if(fail==='quota')credits.left=0
 board.credits=credits
@@ -51,9 +53,15 @@ if(fail)log('Збій сервісу: '+{key:'ключ не прийнято',qu
 log(`Свіжі ціни: ${lines.filter(x=>x.live&&!x.live.why).length} з ${lines.length}. Кредитів за добу ${credits.spent} з ${limit}, лишилося ${credits.left??'невідомо'}.`)
 return true}
 
+// REPORT.md пише scan.py за цінами Football-Data, тут дописуємо свіжі
+export function report(board){
+const lines=board.picks.filter(x=>x.live&&!x.live.why)
+if(!lines.length)return ''
+return '\n## Свіжі ціни The Odds API\n\nМінімум і ймовірність на сайті рахуються від цих цін, а не від цін Football-Data вище.\n\n'+lines.map(({live:l,...x})=>`- ${x.home} - ${x.away} | ${x.key} | мін. ${l.floor.toFixed(2)} | ${l.pin?'Pinnacle':'середня інших контор'} ${l.odds.toFixed(2)} | імовірність ${(l.market*100).toFixed(1)}%${l.market<.5?' (нижче 50%)':''} | ${local(l.at,{dateStyle:'short',timeStyle:'short'})}`).join('\n\n')+'\n'}
+
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
 try{
 const file='dashboard.json',board=JSON.parse(readFileSync(file,'utf8'))
 let previous=null;try{previous=JSON.parse(execFileSync('git',['show','HEAD:'+file],{encoding:'utf8',maxBuffer:1e8,env:{PATH:process.env.PATH,HOME:process.env.HOME}}))}catch{}
-if(await update(board,previous,{key:(process.env.ODDS_API_KEY||'').trim(),log:s=>console.log(s)})){writeFileSync(file+'.new',JSON.stringify(board)+'\n');renameSync(file+'.new',file)}
+if(await update(board,previous,{key:(process.env.ODDS_API_KEY||'').trim(),log:s=>console.log(s)})){writeFileSync(file+'.new',JSON.stringify(board)+'\n');renameSync(file+'.new',file);appendFileSync('REPORT.md',report(board))}
 }catch(e){console.log('Свіжі ціни не додано: внутрішня помилка '+(e?.name||''));process.exitCode=1}}

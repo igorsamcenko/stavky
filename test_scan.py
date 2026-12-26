@@ -109,6 +109,20 @@ class Tests(unittest.TestCase):
         x=next(iter(j.values()))
         self.assertEqual((x["score"],x["hit"],x["close"]),("0:1",False,1.75))
 
+    def test_late_match_uk_and_kyiv_dates(self):
+        # 22:30 у Лондоні 26.12 це 00:30 за Києвом 27.12: ліміт за Києвом, результат за датою джерела
+        self.r["Time"]="22:30"
+        j,d={},{}
+        scan(self.now,j,self.load,d)
+        x=next(iter(j.values()))
+        self.assertEqual((x["start"][:10],x["date"]),("2026-12-27","2026-12-26"))
+        self.assertEqual((d["days"]["2026-12-26"]["matches"],d["days"]["2026-12-27"]["matches"]),(0,1))
+        scan(self.now+timedelta(hours=5),j,self.load,d)
+        self.assertEqual(len(j),1)
+        self.result("26/12/2026",2,1)
+        scan(self.now+timedelta(days=1),j,self.load)
+        self.assertEqual((x["score"],x["hit"]),("2:1",True))
+
     def test_moved_one_day_counts(self):
         j={}
         scan(self.now,j,self.load)
