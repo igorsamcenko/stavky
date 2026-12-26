@@ -31,7 +31,7 @@ class Tests(unittest.TestCase):
     def test_floor_follows_market(self):
         # Гент - Антверпен 27.12.2026: справедлива ціна 1,88, мінімум 1,90
         self.assertEqual(floor_price(.5320855614973262),1.90)
-        self.assertEqual(floor_price(.60),1.75)
+        self.assertEqual(floor_price(.65),1.60)
         for m in (.5,.51,.533,.57):
             self.assertGreaterEqual(floor_price(m)*m,RESERVE-1e-9)
 
@@ -41,11 +41,21 @@ class Tests(unittest.TestCase):
         self.assertFalse(j)
 
     def test_min_odds(self):
-        self.r["AvgH"]="1.74"
+        self.r["AvgH"]="1.59"
         j,d={},{}
         scan(self.now,j,self.load,d)
         self.assertFalse(j)
         self.assertEqual(d["days"]["2026-12-26"],dict(matches=1,noprice=0,noline=1,limit=0))
+
+    def test_new_policy_starts_new_records(self):
+        # записи попереднього правила лишаються в журналі й не займають місць нового
+        old=dict(policy="market-v2",key="H",div="E0",season="2627",home="A",away="B",odds=1.9,market=.51,floor=1.99,best=2,
+                 start="2026-12-26T17:00:00+02:00",date="2026-12-26",seen="2026-12-26T09:00+02:00",id="old")
+        j,d={"old":dict(old)},{}
+        self.r["AvgH"]="1.60"
+        scan(self.now,j,self.load,d)
+        self.assertEqual(j["old"],old)
+        self.assertEqual([x["policy"] for x in d["picks"]],[POLICY])
 
     def test_no_prices_reason(self):
         for k in ("AvgH","AvgD","AvgA"): self.r[k]=""

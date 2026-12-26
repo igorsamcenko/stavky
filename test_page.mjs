@@ -7,8 +7,8 @@ import assert from 'node:assert/strict'
 const html=readFileSync(new URL('./web/index.html',import.meta.url),'utf8')
 const script=html.match(/<script>([\s\S]*)<\/script>/)[1]
 const NOW=Date.parse('2026-12-26T18:00:00+02:00')
-const line={key:'>2.5',market:.532,policy:'market-v2',odds:1.75,best:1.8,floor:1.9,p:[.58,.6],id:'x',div:'B1',season:'2627',home:'Gent',away:'Antwerp',start:'2026-12-27T19:30:00+02:00',date:'2026-12-27',seen:'2026-12-26T17:21+02:00'}
-const report=(o={})=>({schema:2,policy:'market-v2',updated:'2026-12-26T17:45+02:00',prices:'2026-12-26T12:00+02:00',source_ok:true,matches:25,leagues:['B1'],errors:[],picks:[line],history:[line],
+const line={key:'>2.5',market:.532,policy:'market-v3',odds:1.75,best:1.8,floor:1.9,p:[.58,.6],id:'x',div:'B1',season:'2627',home:'Gent',away:'Antwerp',start:'2026-12-27T19:30:00+02:00',date:'2026-12-27',seen:'2026-12-26T17:21+02:00'}
+const report=(o={})=>({schema:2,policy:'market-v3',updated:'2026-12-26T17:45+02:00',prices:'2026-12-26T12:00+02:00',source_ok:true,matches:25,leagues:['B1'],errors:[],picks:[line],history:[line],
 days:{'2026-12-26':{matches:12,noprice:1,noline:11,limit:0},'2026-12-27':{matches:13,noprice:0,noline:12,limit:0}},...o})
 
 async function page({server,saved,snapshot,tab,filter,odds,stored={},now=NOW}={}){
@@ -68,6 +68,7 @@ const p=await page({server:report({picks:[{...line,home:'<img src=x onerror=aler
 assert.doesNotMatch(p.list,/<img/);assert.doesNotMatch(p.list,/"><b>/)})
 test('формат сторінки й сканера однаковий',()=>{
 const scan=readFileSync(new URL('./scan.py',import.meta.url),'utf8')
+for(const k of ['MIN_ODDS','MIN_MARKET'])assert.equal(Number(scan.match(new RegExp('^'+k+' = ([\\d.]+)','m'))[1]),Number(script.match(new RegExp(k+'=([\\d.]+)'))[1]))
 assert.equal(scan.match(/^SCHEMA = (\d+)/m)[1],script.match(/SCHEMA=(\d+)/)[1])
 const board=JSON.parse(readFileSync(new URL('./dashboard.json',import.meta.url),'utf8'))
 if(board.schema)assert.equal(String(board.schema),scan.match(/^SCHEMA = (\d+)/m)[1])})

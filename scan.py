@@ -15,8 +15,8 @@ DIV = "E0 E1 E2 E3 EC SC0 SC1 SC2 SC3 D1 D2 I1 I2 SP1 SP2 F1 F2 N1 P1 B1 T1 G1".
 MARKETS = dict(zip(["H","D","A",">2.5","<2.5"], ["П1","Х","П2","ТБ 2,5","ТМ 2,5"]))
 
 SCHEMA = 2                # формат dashboard.json, його перевіряє web/index.html
-POLICY = "market-v2"      # версія правила відбору, старі версії йдуть в архів
-MIN_ODDS = 1.75
+POLICY = "market-v3"      # версія правила відбору, старі версії йдуть в архів
+MIN_ODDS = 1.60
 MIN_MARKET = .50
 RESERVE = 1.01            # ціна має бути на 1% вищою за справедливу ринкову
 PER_DAY = 3
