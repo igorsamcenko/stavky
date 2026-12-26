@@ -64,6 +64,25 @@ def probabilities(x,y):
     return p
 
 
+POLICY = "probability-v1"
+
+
+def market_probability(row, key):
+    group = ("H", "D", "A") if key in ("H", "D", "A") else (">2.5", "<2.5")
+    try:
+        prices = {side: float(row["Avg"+side]) for side in group}
+    except (KeyError, TypeError, ValueError):
+        return None
+    if not all(1 < price < 1000 for price in prices.values()):
+        return None
+    return (1/prices[key])/sum(1/price for price in prices.values())
+
+
+def eligible(ps, market):
+    return (market is not None and market >= .50 and min(ps) >= .55
+            and max(abs(p-market) for p in ps) <= .10 + 1e-12)
+
+
 def evaluate(r, games):
     home = [g[3:] for g in games if g[1]==r["HomeTeam"]]
     away = [g[3:] for g in games if g[2]==r["AwayTeam"]]
@@ -87,9 +106,12 @@ def evaluate(r, games):
         if not 1.75 <= odds < 100:
             continue
         ps = [p[k] for p in models]
+        market = market_probability(r, key)
+        if not eligible(ps, market):
+            continue
         low,high = min(ps)*odds-1,max(ps)*odds-1
         if low>1e-12:
-            lines.append(dict(key=key, odds=odds, p=ps, low=low, spread=high-low,
+            lines.append(dict(key=key, market=market, policy=POLICY, odds=odds, p=ps, low=low, spread=high-low,
                               risk=1-ps[0], floor=max(175,math.floor(100/min(ps)+1e-10)+1)/100))
     return sorted(lines,key=rank)
 
@@ -150,11 +172,12 @@ def scan(now, journal, load=fetch, dashboard=None):
         games = [g for g in history[d,s] if g[0]<now.astimezone(UK).date()]
         lines = evaluate(r,games)
         if lines:
-            picks.append(dict(**lines[0],id=f"{d}|{s}|{h}|{a}",div=d,season=s,home=h,away=a,
+            picks.append(dict(**lines[0],id=f"{d}|{s}|{h}|{a}|{POLICY}|{lines[0]['key']}",div=d,season=s,home=h,away=a,
                               start=t.isoformat(),date=day(r["Date"]).isoformat(),seen=stamp))
     report = ["# СТАВКИ | Спостереження",stamp,
               f"Матчів у вікні - {len(pending)}. Ліги - {', '.join(sorted(set(k[0] for k in pending))) or 'немає'}.",
               "[Football-Data](https://www.football-data.co.uk/matches.php) - середні ціни. Час котирування, VBET і склади не перевірено. Рекомендацій немає."]
+    report.append("Фільтр спостережень - обидві оцінки від 55%, ринок без маржі від 50%, розбіжність до 10 в.п.")
     selected = []
     for offset in (0,1):
         date = now.date()+timedelta(days=offset)
@@ -165,13 +188,14 @@ def scan(now, journal, load=fetch, dashboard=None):
         for x in group:
             selected.append(x)
             journal.setdefault(x["id"],x)
-            report.append(f"- {x['start'][11:16]} {x['div']} {x['home']} - {x['away']} | {MARKETS[x['key']]} {x['odds']:.2f} | мін. {x['floor']:.2f} | EV {x['low']:.1%} ... {x['low']+x['spread']:.1%}")
-    done = [x for x in journal.values() if "score" in x]
-    report.append(f"Перші спостереження - {len(journal)}. Закрито - {len(done)}, влучань - {sum(x['hit'] for x in done)}.")
+            report.append(f"- {x['start'][11:16]} {x['div']} {x['home']} - {x['away']} | {MARKETS[x['key']]} {x['odds']:.2f} | мін. {x['floor']:.2f} | ринок {x['market']:.1%} | модель {min(x['p']):.1%} - {max(x['p']):.1%} | EV {x['low']:.1%} ... {x['low']+x['spread']:.1%}")
+    active = [x for x in journal.values() if x.get("policy")==POLICY]
+    done = [x for x in active if "score" in x]
+    report.append(f"Новий фільтр - {len(active)}. Закрито - {len(done)}, влучань - {sum(x['hit'] for x in done)}.")
     if errors:
         report.append("**Неповні дані** - "+", ".join(sorted(set(errors))))
     if dashboard is not None:
-        dashboard.update(updated=stamp, matches=len(pending), leagues=sorted({k[0] for k in pending}),
+        dashboard.update(policy=POLICY, updated=stamp, matches=len(pending), leagues=sorted({k[0] for k in pending}),
                          picks=selected, history=list(journal.values()), errors=sorted(set(errors)))
     return "\n\n".join(report)+"\n", errors
 
