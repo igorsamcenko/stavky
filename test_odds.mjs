@@ -50,5 +50,5 @@ const r=await run([pick({div:'SC1'}),pick({id:'b'})],()=>reply([]))
 assert.deepEqual(r.live.map(l=>l.why),['league','match'])})
 test('ключ доступний одному кроку й не запускається для чужих змін',()=>{
 const y=readFileSync(new URL('./.github/workflows/scan.yml',import.meta.url),'utf8')
-assert.equal(y.split('secrets.').length,2);assert.ok(!/pull_request/.test(y))
-assert.match(y,/ODDS_API_KEY: \$\{\{ secrets\.ODDS_API_KEY \}\}\n\s+run: node odds\.mjs/)})
+assert.equal(y.split('\n').filter(l=>l.includes('secrets.')).length,1);assert.ok(!/pull_request/.test(y))
+assert.match(y,/ODDS_API_KEY: \$\{\{ secrets\.STAVKY \|\| secrets\.ODDS_API_KEY \}\}\n\s+run: node odds\.mjs/)})

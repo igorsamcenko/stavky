@@ -36,7 +36,7 @@ jobs:
         continue-on-error: true
         timeout-minutes: 3
         env:
-          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          ODDS_API_KEY: ${{ secrets.STAVKY || secrets.ODDS_API_KEY }}
         run: node odds.mjs
       - name: Запис результатів
         run: |
