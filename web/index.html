@@ -22,18 +22,19 @@ document.addEventListener('DOMContentLoaded',()=>{apply(now());document.getEleme
 <div id="prices" class="warn" hidden></div><details id="live" class="card"><summary><span id="live-title">Свіжі ціни</span></summary><div class="inner"><p id="live-text"></p><div id="live-form"><input id="live-key" type="password" aria-label="Ключ The Odds API" placeholder="Ключ із листа" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="live-save">Зберегти</button></div><p id="live-status" role="status"></p><button id="live-drop">Прибрати ключ</button></div></details>
 <div id="info"></div><div id="list"></div></main>
 <footer>Це орієнтири за ринковою ціною, а не поради ставити. Ціни VBET і стартові склади не перевірено.
-<details class="card"><summary>Як читати показники</summary><div class="inner">Головне число на картці: <b>мінімальний коефіцієнт</b>. Це справедлива ринкова ціна плюс 1% запасу, але не нижче 1,60. Порівняй його з ціною VBET. Якщо VBET дає менше, лінія невигідна.<p>Справедливу ціну отримуємо із середніх коефіцієнтів, коли прибираємо з них маржу контор. До списку потрапляють лінії з ринковою ймовірністю від 50% і середнім коефіцієнтом від 1,60, не більше трьох на день. Першими стоять лінії, де хоч одна контора вже платить не менше за мінімум. Якщо за свіжою ціною ймовірність впала нижче 50%, картка про це пише й переходить у кінець списку.</p><p>Модель Пуассона показано лише для довідки, на відбір вона не впливає. На 54 323 матчах минулих років відбір за моделлю дав збиток 5,2% зі ставки.</p><p>Прибуток в історії рахуємо так, ніби на кожну лінію поставили 1 одиницю за першою середньою ціною. Якщо не дивитися на мінімум, така гра збиткова: на минулих матчах виходило −3,0%. Твої справжні купони тут не враховано.</p><p>Football-Data оновлює ціни приблизно двічі на тиждень. Якщо додати ключ сервісу The Odds API, картки покажуть свіжі ціни й перерахують мінімум: спершу за ціною Pinnacle без її маржі, а якщо такої ціни немає, за середньою інших контор. На картці видно, звідки ціна. Історія все одно рахує за першою ціною Football-Data. Сканування о 08:45, 15:45 та 20:45 за Києвом. Кнопка «Оновити» завантажує останній звіт.</p></div></details>
+<details class="card"><summary>Як читати показники</summary><div class="inner">Головне число на картці: <b>мінімальний коефіцієнт</b>. Це справедлива ринкова ціна плюс 1% запасу, але не нижче 1,60. Порівняй його з ціною VBET. Якщо VBET дає менше, лінія невигідна.<p>Справедливу ціну отримуємо із середніх коефіцієнтів, коли прибираємо з них маржу контор. До списку потрапляють лінії з ринковою ймовірністю від 50% і середнім коефіцієнтом від 1,60, не більше трьох на день. Сканер порівнює П1, Х, П2, тотал 2,5 і основну азійську фору. Фора 1 (−1,5) означає, що від рахунку господарів віднімають 1,5 гола. За фори на чверть, як-от −0,75, ставка ділиться навпіл між двома сусідніми лініями, за рівного рахунку з форою ставку повертають. Першими стоять лінії, де хоч одна контора вже платить не менше за мінімум. Якщо за свіжою ціною ймовірність впала нижче 50%, картка про це пише й переходить у кінець списку.</p><p>Модель Пуассона показано лише для довідки, на відбір вона не впливає. На 54 323 матчах минулих років відбір за моделлю дав збиток 5,2% зі ставки.</p><p>Прибуток в історії рахуємо так, ніби на кожну лінію поставили 1 одиницю за першою середньою ціною. Якщо не дивитися на мінімум, така гра збиткова: на минулих матчах виходило −3,0%. Твої справжні купони тут не враховано.</p><p>Football-Data оновлює ціни приблизно двічі на тиждень. Якщо додати ключ сервісу The Odds API, картки покажуть свіжі ціни й перерахують мінімум: спершу за ціною Pinnacle без її маржі, а якщо такої ціни немає, за середньою інших контор. На картці видно, звідки ціна. Історія все одно рахує за першою ціною Football-Data. Сканування о 08:45, 15:45 та 20:45 за Києвом. Кнопка «Оновити» завантажує останній звіт.</p></div></details>
 <a href="https://github.com/igorsamcenko/stavky/actions">Запуски сканера</a> · <a href="https://www.football-data.co.uk/matches.php">Джерело даних</a></footer></div>
 <script>
 const $=s=>document.getElementById(s), tabs=[...document.querySelectorAll('nav button')],esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const leagues={E0:'Англія · АПЛ',E1:'Англія · Чемпіоншип',E2:'Англія · Ліга 1',E3:'Англія · Ліга 2',EC:'Англія · Національна ліга',SC0:'Шотландія · Прем’єршип',SC1:'Шотландія · Чемпіоншип',SC2:'Шотландія · Ліга 1',SC3:'Шотландія · Ліга 2',D1:'Німеччина · Бундесліга',D2:'Німеччина · Друга Бундесліга',I1:'Італія · Серія А',I2:'Італія · Серія B',SP1:'Іспанія · Ла Ліга',SP2:'Іспанія · Сегунда',F1:'Франція · Ліга 1',F2:'Франція · Ліга 2',N1:'Нідерланди · Ередивізі',P1:'Португалія · Прімейра-ліга',B1:'Бельгія · Про-ліга',T1:'Туреччина · Суперліга',G1:'Греція · Суперліга'}
-const market={H:'П1 · Господарі',A:'П2 · Гості',D:'Х · Нічия','<2.5':'Тотал менше 2,5','>2.5':'Тотал більше 2,5'}
+const market={H:'П1 · Господарі',A:'П2 · Гості',D:'Х · Нічия','<2.5':'Тотал менше 2,5','>2.5':'Тотал більше 2,5',AHH:'Фора 1',AHA:'Фора 2'}
 const date=(d,options)=>new Date(d).toLocaleString('uk-UA',{timeZone:'Europe/Kyiv',...options}),short=d=>date(d,{day:'2-digit',month:'2-digit'}),clock=d=>date(d,{hour:'2-digit',minute:'2-digit'}),day=d=>new Date(d).toLocaleDateString('sv-SE',{timeZone:'Europe/Kyiv'}),num=n=>n.toFixed(2).replace('.',','),pct=n=>(n*100).toFixed(1).replace('.',',').replace('-','−')+'%',sign=(n,f)=>(n>0?'+':'')+f(n).replace('-','−')
+const isAH=x=>x.key==='AHH'||x.key==='AHA',label=x=>market[x.key]+(isAH(x)?' ('+(x.line>0?'+':'')+String(x.line).replace('.',',').replace('-','−')+')':''),gainOf=x=>isNum(x.gain)?x.gain:x.hit?1:-1
 const SCHEMA=2,KEY='stavky2',HOUR=3600000
 let data,tab=0,offline=true
 // Перевіряємо дані до показу й до збереження, щоб пошкоджена копія не заблокувала сторінку
 const isNum=n=>typeof n==='number'&&isFinite(n),isTime=s=>typeof s==='string'&&!isNaN(Date.parse(s))
-const entry=x=>!!x&&typeof x==='object'&&['div','home','away'].every(k=>typeof x[k]==='string')&&x.key in market&&isNum(x.odds)&&isNum(x.floor)&&isTime(x.start)&&isTime(x.seen)&&(x.p==null||Array.isArray(x.p)&&x.p.length>0&&x.p.every(isNum))
+const entry=x=>!!x&&typeof x==='object'&&['div','home','away'].every(k=>typeof x[k]==='string')&&x.key in market&&(!isAH(x)||isNum(x.line))&&isNum(x.odds)&&isNum(x.floor)&&isTime(x.start)&&isTime(x.seen)&&(x.p==null||Array.isArray(x.p)&&x.p.length>0&&x.p.every(isNum))
 const valid=d=>!!d&&d.schema===SCHEMA&&typeof d.policy==='string'&&isTime(d.updated)&&(d.prices===null||isTime(d.prices))&&typeof d.source_ok==='boolean'&&isNum(d.matches)&&!!d.days&&typeof d.days==='object'&&['leagues','picks','history','errors'].every(k=>Array.isArray(d[k]))&&[...d.picks,...d.history].every(entry)
 // <odds> Цю частину без змін виконує ще й odds.mjs у GitHub Actions: тут немає звернень до сторінки
 const ODDS='https://api.the-odds-api.com/v4/sports/',MINUTE=60000,MIN_BOOKS=3,MIN_MARKET=.5,MIN_ODDS=1.6
@@ -71,12 +72,12 @@ const both=near.filter(c=>c.h&&c.a&&c.gap<=12*HOUR)
 if(both.length)return best(both,c=>c.h+c.a)
 // Одну назву не впізнали: досить другої, якщо час початку той самий
 return best(near.filter(c=>(c.h||c.a)&&c.gap<=10*MINUTE),c=>c.h+c.a)}
-function quotes(e,k,at,kind){
-const total=k!=='H'&&k!=='D'&&k!=='A',sides=total?['>2.5','<2.5']:['H','D','A'],seen=[]
+function quotes(e,x,at,kind){
+const k=x.key,total=k.endsWith('2.5'),ah=k.startsWith('AH'),home=k==='AHH'?x.line:-x.line,sides=total?['>2.5','<2.5']:ah?['AHH','AHA']:['H','D','A'],seen=[]
 for(const b of Array.isArray(e.bookmakers)?e.bookmakers:[]){
 const m=(Array.isArray(b?.markets)?b.markets:[]).find(m=>m?.key===kind)
 if(!m||!Array.isArray(m.outcomes)||at-Date.parse(m.last_update)>6*HOUR)continue
-const side=o=>total?(o.point!==2.5?null:o.name==='Over'?'>2.5':o.name==='Under'?'<2.5':null):o.name===e.home_team?'H':o.name===e.away_team?'A':o.name==='Draw'?'D':null
+const side=o=>total?(o.point!==2.5?null:o.name==='Over'?'>2.5':o.name==='Under'?'<2.5':null):ah?(o.name===e.home_team&&o.point===home?'AHH':o.name===e.away_team&&o.point===0-home?'AHA':null):o.name===e.home_team?'H':o.name===e.away_team?'A':o.name==='Draw'?'D':null
 const p={};for(const o of m.outcomes){const s=o&&side(o);if(s&&isNum(o.price)&&o.price>1)p[s]=o.price}
 if(!sides.every(s=>p[s]))continue
 const sum=sides.reduce((s,q)=>s+1/p[q],0)
@@ -102,10 +103,10 @@ if(code==='OUT_OF_USAGE_CREDITS'||r.status===401&&rest===0)return {fail:'quota'}
 if(r.status===429||code==='EXCEEDED_FREQ_LIMIT')return {fail:'rate'}
 if(code==='UNKNOWN_SPORT'||code==='INVALID_SPORT'||r.status===404)return {fail:'league'}
 return {fail:r.status===401||r.status===403||/_KEY$/.test(code)?'key':'service'}}
-// Адреси запитів: ціни ліги на ринок і окремо лінія 2,5 від Pinnacle
+// Адреси запитів: ціни ліги на ринок і окремо потрібна лінія тоталу чи фори від Pinnacle
 const oddsPath=(sport,kind,list)=>{const time=t=>new Date(t).toISOString().slice(0,19)+'Z',starts=list.map(x=>Date.parse(x.start));return sport+'/odds/?regions=eu&markets='+kind+'&oddsFormat=decimal&dateFormat=iso&commenceTimeFrom='+time(Math.min(...starts)-12*HOUR)+'&commenceTimeTo='+time(Math.max(...starts)+12*HOUR)}
-const extraPath=(sport,e)=>sport+'/events/'+e.id+'/odds?bookmakers=pinnacle&markets=alternate_totals&oddsFormat=decimal&dateFormat=iso'
-const kindOf=x=>x.key.endsWith('2.5')?'totals':'h2h',needsExtra=(e,kind,seen)=>!!e&&kind==='totals'&&!pinnacle(seen)&&/^[\w-]+$/.test(e.id)
+const extraPath=(sport,e,kind)=>sport+'/events/'+e.id+'/odds?bookmakers=pinnacle&markets=alternate_'+kind+'&oddsFormat=decimal&dateFormat=iso'
+const kindOf=x=>x.key.endsWith('2.5')?'totals':x.key.startsWith('AH')?'spreads':'h2h',needsExtra=(e,kind,seen)=>!!e&&kind!=='h2h'&&!pinnacle(seen)&&/^[\w-]+$/.test(e.id)
 const events=list=>list.filter(e=>e&&typeof e.home_team==='string'&&typeof e.away_team==='string'&&isTime(e.commence_time))
 // </odds>
 // Свіжі ціни на телефоні. Ключ лежить лише в localStorage цього телефона, іде тільки в заголовку запиту й ніколи не потрапляє в адресу, розмітку чи тексти помилок
@@ -162,13 +163,13 @@ spend(r,r.list.length)
 live.at[mark]=Date.now()
 const found=events(r.list)
 for(const x of list){
-const e=findEvent(x,found),seen=e?quotes(e,x.key,Date.now(),kind):[]
-// Головний тотал Pinnacle часто інший, тож лінію 2,5 питаємо окремо: ще до 1 кредиту
+const e=findEvent(x,found),seen=e?quotes(e,x,Date.now(),kind):[]
+// Головна лінія Pinnacle часто інша, тож нашу питаємо окремо: ще до 1 кредиту
 if(needsExtra(e,kind,seen)&&(manual||left()>RESERVE)&&left()>0){
-const extra=await ask(extraPath(sport,e),secret)
+const extra=await ask(extraPath(sport,e,kind),secret)
 if(key!==secret)return
 if(extra.fail==='quota')live.left=0
-if(extra.item){const more=quotes(extra.item,x.key,Date.now(),'alternate_totals');spend(extra,extra.item.bookmakers?.length);seen.push(...more)}}
+if(extra.item){const more=quotes(extra.item,x,Date.now(),'alternate_'+kind);spend(extra,extra.item.bookmakers?.length);seen.push(...more)}}
 const p=price(seen,Date.now())
 if(p)live.lines[lineId(x)]=p;else miss(x,e?'books':'match')}}
 trouble=failed?troubles[failed]:manual&&waited?'Ціни оновлено щойно. Щоб берегти кредити, сайт робить запит не частіше ніж раз на 3 хвилини.':''
@@ -209,8 +210,9 @@ return '<div class="team"><span class="shield" aria-hidden="true" style="--c:'+c
 const row=(a,b)=>'<div class="row"><span>'+a+'</span><b>'+b+'</b></div>'
 function card(x){
 const hist=tab===2,fresh=!hist&&x.live,recent=fresh&&Date.now()-fresh.at<3*HOUR,low=fresh&&x.market<MIN_MARKET,why=!hist&&reasons[x.why]
-let result=x.score?'<b class="'+(x.hit?'hit':'miss')+'">'+esc(x.score)+' · '+(x.hit?'Влучання':'Промах')+'</b>':x.void?'Перенесено, не враховуємо':Date.parse(x.start)<=Date.now()?'Чекаємо результат':'До старту'
-return '<article class="card"><div class="meta row"><span>'+esc(leagues[x.div]||x.div)+'</span><strong>'+short(x.start)+' · '+clock(x.start)+'</strong></div><div class="teams">'+team(x.home)+team(x.away)+'</div><div class="pick row">'+market[x.key]+'<b>'+(hist?num(x.odds):'від '+num(x.floor))+'</b></div>'
+const g=gainOf(x)
+let result=x.score?'<b class="'+(g>0?'hit':g<0?'miss':'')+'">'+esc(x.score)+' · '+(g===0?'Повернення':g===.5?'Виграш половини':g===-.5?'Програш половини':g>0?'Влучання':'Промах')+'</b>':x.void?'Перенесено, не враховуємо':Date.parse(x.start)<=Date.now()?'Чекаємо результат':'До старту'
+return '<article class="card"><div class="meta row"><span>'+esc(leagues[x.div]||x.div)+'</span><strong>'+short(x.start)+' · '+clock(x.start)+'</strong></div><div class="teams">'+team(x.home)+team(x.away)+'</div><div class="pick row">'+label(x)+'<b>'+(hist?num(x.odds):'від '+num(x.floor))+'</b></div>'
 +(!hist&&isNum(x.best)&&x.best>=x.floor?'<div class="note">Найвища ціна серед контор уже '+num(x.best)+'</div>':'')
 +(fresh?'<div class="note'+(recent?'':' old')+'">'+(fresh.pin?(recent?'Свіжа ціна':'Ціна')+' Pinnacle · ':'Без Pinnacle, середня інших контор ('+fresh.n+') · ')+moment(fresh.at)+'</div>':why?'<div class="note old">'+why+' Тут ціна Football-Data'+(data.prices?' від '+short(data.prices):'')+'.</div>':'')
 +(low?'<div class="note low">Імовірність зараз '+pct(x.market)+', нижче порогу 50%. За свіжою ціною ця лінія не пройшла б відбір.</div>':'')
@@ -232,7 +234,7 @@ function render(){
 panel()
 if(!data)return
 tabs.forEach((b,i)=>b.setAttribute('aria-pressed',i===tab))
-const now=Date.now(),target=noon(),hist=tab===2,archive=hist&&$('filter').value==='archive',history=data.history.filter(x=>archive?x.policy!==data.policy:x.policy===data.policy),closed=history.filter(x=>x.score),hits=closed.filter(x=>x.hit).length,profit=closed.reduce((s,x)=>s+(x.hit?x.odds-1:-1),0)
+const now=Date.now(),target=noon(),hist=tab===2,archive=hist&&$('filter').value==='archive',history=data.history.filter(x=>archive?x.policy!==data.policy:x.policy===data.policy),closed=history.filter(x=>x.score),hits=closed.filter(x=>x.hit).length,profit=closed.reduce((s,x)=>s+(gainOf(x)>0?gainOf(x)*(x.odds-1):gainOf(x)),0)
 let rows=hist?[...history].sort((a,b)=>Date.parse(b.start)-Date.parse(a.start)):shown().map(priced)
 $('title').textContent=hist?(archive?'Архів старих правил':'Перші ціни й результати'):date(target,{weekday:'long',day:'numeric',month:'long'}).replace(/^./,s=>s.toUpperCase())
 $('stats').innerHTML=(hist?[[history.length,'У журналі'],[hits+' з '+closed.length,'Влучань'],[closed.length?sign(profit,num):'0','Одиниць']]:[[data.matches,'Матчів за 2 дні'],[data.leagues.length,'Ліг'],[rows.length,'На дату']]).map(([n,l])=>'<span><b>'+n+'</b>'+l+'</span>').join('')
@@ -243,7 +245,7 @@ const dated=rows.filter(x=>!x.live).length
 $('prices').hidden=hist||!old||rows.length>0&&!dated
 $('prices').textContent=(!hist&&rows.length>dated?'Свіжої ціни немає для '+dated+' з '+rows.length+' ліній. ':'')+(age===null?'Час цін невідомий. Обов’язково звір коефіцієнт у VBET.':'Ціни зібрано '+short(data.prices)+' о '+clock(data.prices)+', це '+(age<48?age+' год тому':Math.floor(age/24)+' дн. тому')+'. Обов’язково звір коефіцієнт у VBET.')
 let f=$('filter').value
-if(hist)rows=rows.filter(x=>!f||archive||(f==='open'?!x.score&&!x.void:f==='done'?x.score:f==='win'?x.hit:x.hit===false))
+if(hist)rows=rows.filter(x=>!f||archive||(f==='open'?!x.score&&!x.void:f==='done'?x.score:f==='win'?x.hit:x.score&&gainOf(x)<0))
 else if(f==='time')rows.sort((a,b)=>Date.parse(a.start)-Date.parse(b.start))
 else if(f==='odds')rows.sort((a,b)=>b.floor-a.floor)
 // Те саме правило, що й у сканері, але за свіжими цінами

@@ -12,7 +12,8 @@ UK = ZoneInfo("Europe/London")
 BASE = "https://www.football-data.co.uk/"
 FIX = BASE + "fixtures.csv"
 DIV = "E0 E1 E2 E3 EC SC0 SC1 SC2 SC3 D1 D2 I1 I2 SP1 SP2 F1 F2 N1 P1 B1 T1 G1".split()
-MARKETS = dict(zip(["H","D","A",">2.5","<2.5"], ["П1","Х","П2","ТБ 2,5","ТМ 2,5"]))
+GROUPS = (("H","D","A"),(">2.5","<2.5"),("AHH","AHA"))
+MARKETS = dict(zip([k for g in GROUPS for k in g], ["П1","Х","П2","ТБ 2,5","ТМ 2,5","Ф1","Ф2"]))
 
 SCHEMA = 2                # формат dashboard.json, його перевіряє web/index.html
 POLICY = "market-v3"      # версія правила відбору, старі версії йдуть в архів
@@ -83,7 +84,7 @@ def price(row, column):
 
 def market_probability(row, key, prefix="Avg"):
     """Average price of one side with the margin removed proportionally."""
-    group = ("H", "D", "A") if key in ("H", "D", "A") else (">2.5", "<2.5")
+    group = next(g for g in GROUPS if key in g)
     prices = {side: price(row, prefix+side) for side in group}
     if not all(prices.values()):
         return None
@@ -124,12 +125,36 @@ def model(r, games):
     return models
 
 
-def quote(r, key):
-    """Current numbers for one line, or None when its market is incomplete."""
+def handicap(r, key, column="AHh"):
+    """Asian handicap of one side in quarter goals, or None. Other markets have no line."""
+    try:
+        line = float(r.get(column) or "")
+    except ValueError:
+        return None
+    return (line if key == "AHH" else -line)+0 if abs(line) < 10 and (line*4).is_integer() else None
+
+
+def gain(key, line, h, a):
+    """Part of the stake won: 1, .5, 0, -.5 or -1."""
+    if key not in ("AHH","AHA"):
+        return 1 if outcomes(h,a)[list(MARKETS).index(key)] else -1
+    margin = (h-a if key == "AHH" else a-h)+line
+    return sum((m>0)-(m<0) for m in ((margin,) if (line*2).is_integer() else (margin-.25,margin+.25)))/(1 if (line*2).is_integer() else 2)
+
+
+def quote(r, key, line=None):
+    """Current numbers for one line, or None when its market is incomplete or the handicap has moved."""
+    if key in ("AHH","AHA"):
+        now = handicap(r, key)
+        if now is None or line not in (None, now):
+            return None
+        extra = dict(line=now)
+    else:
+        extra = {}
     odds, market = price(r, "Avg"+key), market_probability(r, key)
     if not odds or not market:
         return None
-    return dict(odds=odds, market=market, floor=floor_price(market), best=price(r, "Max"+key))
+    return dict(odds=odds, market=market, floor=floor_price(market), best=price(r, "Max"+key), **extra)
 
 
 def rank(x):
@@ -156,8 +181,12 @@ def settle(x, games, stamp):
     for g in sorted((g for g in games if g[1:3]==(x["home"],x["away"]) and g[0]>=planned), key=lambda g:g[0]):
         if (g[0]-planned).days > MOVED_DAYS:
             break
-        x.update(score=f"{g[3]}:{g[4]}", hit=outcomes(g[3],g[4])[list(MARKETS).index(x["key"])], checked=stamp)
-        close = price(g[5], "AvgC"+x["key"])
+        result = gain(x["key"], x.get("line"), g[3], g[4])
+        x.update(score=f"{g[3]}:{g[4]}", hit=result>0, checked=stamp)
+        if "line" in x:
+            x["gain"] = result
+        same = "line" not in x or handicap(g[5], x["key"], "AHCh") == x["line"]
+        close = price(g[5], "AvgC"+x["key"]) if same else None
         if close:
             x["close"] = close
         return
@@ -228,7 +257,7 @@ def scan(now, journal, load=fetch, dashboard=None):
                     and abs((planned-date.fromisoformat(x["date"])).days)<=MOVED_DAYS), None)
         if old:
             old["start"] = t.isoformat()
-            current[old["id"]] = quote(r, old["key"])
+            current[old["id"]] = quote(r, old["key"], old.get("line"))
             continue
         line, reason = evaluate(r)
         if reason:
@@ -237,7 +266,7 @@ def scan(now, journal, load=fetch, dashboard=None):
         games = [g for g in history[d,s] if g[0]<now.astimezone(UK).date()]
         estimate = model(r, games)
         k = list(MARKETS).index(line["key"])
-        candidates[key].append(dict(line, policy=POLICY, p=[p[k] for p in estimate] if estimate else None,
+        candidates[key].append(dict(line, policy=POLICY, p=[p[k] for p in estimate] if estimate and k<5 else None,
                                     id=f"{POLICY}|{d}|{planned}|{h}|{a}", div=d, season=s, home=h, away=a,
                                     start=t.isoformat(), date=planned.isoformat(), seen=stamp, prices=prices))
 
@@ -261,10 +290,10 @@ def scan(now, journal, load=fetch, dashboard=None):
             report.append("Немає ліній за доступними даними.")
         for x in sorted(shown, key=rank):
             selected.append(x)
-            report.append(f"- {x['start'][11:16]} {x['div']} {x['home']} - {x['away']} | {MARKETS[x['key']]} | мін. {x['floor']:.2f} | середня {x['odds']:.2f} | ринок {x['market']:.1%}")
+            report.append(f"- {x['start'][11:16]} {x['div']} {x['home']} - {x['away']} | {MARKETS[x['key']]}{format(x['line'],'+g').replace('.',',') if 'line' in x else ''} | мін. {x['floor']:.2f} | середня {x['odds']:.2f} | ринок {x['market']:.1%}")
     active = [x for x in journal.values() if x.get("policy")==POLICY]
     done = [x for x in active if "score" in x]
-    profit = sum(x["odds"]-1 if x["hit"] else -1 for x in done)
+    profit = sum(g*(x["odds"]-1) if (g := x.get("gain", 1 if x["hit"] else -1)) > 0 else g for x in done)
     report.append(f"Чинне правило - {len(active)}. Закрито - {len(done)}, влучань - {sum(x['hit'] for x in done)}, результат за середньою ціною {profit:+.2f} од.")
     if errors:
         report.append("**Неповні дані** - "+", ".join(sorted(set(errors))))

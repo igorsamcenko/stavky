@@ -57,6 +57,29 @@ class Tests(unittest.TestCase):
         self.assertEqual(j["old"],old)
         self.assertEqual([x["policy"] for x in d["picks"]],[POLICY])
 
+    def test_handicap_gain(self):
+        for key,line,h,a,want in (("AHH",-1.5,2,0,1),("AHH",-1.5,2,1,-1),("AHH",-1,1,0,0),("AHA",0,1,1,0),("AHH",-.75,1,0,.5),
+                                  ("AHA",.75,1,0,-.5),("AHA",.25,1,1,.5),("AHH",-.25,0,0,-.5),("AHA",1.5,1,0,1),("H",None,1,0,1),(">2.5",None,1,1,-1)):
+            self.assertEqual(gain(key,line,h,a),want,(key,line,h,a))
+
+    def test_handicap_line_settle_and_move(self):
+        self.r.update(AvgH="1.2",AvgD="6",AvgA="12",AHh="-1.25",AvgAHH="2.05",AvgAHA="1.8",MaxAHA="1.86")
+        j,d={},{}
+        scan(self.now,j,self.load,d)
+        x=next(iter(j.values()))
+        self.assertEqual((x["key"],x["line"],x["odds"],x["p"]),("AHA",1.25,1.8,None))
+        self.assertIn("Ф2+1,25",scan(self.now,j,self.load,d)[0])
+        self.r.update(AHh="-1.5",AvgAHA="1.6")
+        scan(self.now,j,self.load,d)
+        self.assertEqual((d["picks"][0]["line"],d["picks"][0]["odds"]),(1.25,1.8))
+        self.result("26/12/2026",1,0,AHCh="-1.5",AvgCAHA="1.6")
+        scan(self.now+timedelta(days=1),j,self.load)
+        self.assertEqual((x["hit"],x["gain"],"close" in x),(True,.5,False))
+        json.dumps(j)
+
+    def test_bad_handicap_ignored(self):
+        self.assertEqual([handicap({"AHh":v},"AHH") for v in ("","x","0.3","nan","-0.75")],[None,None,None,None,-.75])
+
     def test_no_prices_reason(self):
         for k in ("AvgH","AvgD","AvgA"): self.r[k]=""
         d={}

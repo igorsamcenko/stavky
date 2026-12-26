@@ -38,14 +38,14 @@ if(r.fail==='league'){for(const x of list)miss(x,'league');continue}
 if(r.fail){fail=r.fail;break}
 pay(r,r.list.length)
 const found=events(r.list)
-for(const x of list){const e=findEvent(x,found);wait.push({x,e,sport,kind,seen:e?quotes(e,x.key,now,kind):[]})}}
-// Спершу головні ціни для всіх, далі окремі запити на лінію 2,5 від Pinnacle
+for(const x of list){const e=findEvent(x,found);wait.push({x,e,sport,kind,seen:e?quotes(e,x,now,kind):[]})}}
+// Спершу головні ціни для всіх, далі окремі запити на потрібну лінію від Pinnacle
 for(const w of wait){
 let asked=true
 if(needsExtra(w.e,w.kind,w.seen)&&(fail||!can()))asked=false
 else if(needsExtra(w.e,w.kind,w.seen)){
-const r=await ask(extraPath(w.sport,w.e),key)
-if(r.item){pay(r,r.item.bookmakers.length);w.seen.push(...quotes(r.item,w.x.key,now,'alternate_totals'))}
+const r=await ask(extraPath(w.sport,w.e,w.kind),key)
+if(r.item){pay(r,r.item.bookmakers.length);w.seen.push(...quotes(r.item,w.x,now,'alternate_'+w.kind))}
 else{asked=false;if(r.fail==='quota'||r.fail==='key')fail=r.fail}}
 // Pinnacle не спитали: її попередня ціна надійніша за середню інших контор
 const kept=before.get(lineId(w.x));if(!asked&&kept?.pin){log(`${w.x.home} - ${w.x.away}: лишилася попередня ціна Pinnacle ${kept.odds.toFixed(2)}`);continue}
@@ -62,7 +62,7 @@ return true}
 export function report(board){
 const lines=board.picks.filter(x=>x.live&&!x.live.why)
 if(!lines.length)return ''
-return '\n## Свіжі ціни The Odds API\n\nМінімум і ймовірність на сайті рахуються від цих цін, а не від цін Football-Data вище.\n\n'+lines.map(({live:l,...x})=>`- ${x.home} - ${x.away} | ${x.key} | мін. ${l.floor.toFixed(2)} | ${l.pin?'Pinnacle':'середня інших контор'} ${l.odds.toFixed(2)} | імовірність ${(l.market*100).toFixed(1)}%${l.market<.5?' (нижче 50%)':''} | ${local(l.at,{dateStyle:'short',timeStyle:'short'})}`).join('\n\n')+'\n'}
+return '\n## Свіжі ціни The Odds API\n\nМінімум і ймовірність на сайті рахуються від цих цін, а не від цін Football-Data вище.\n\n'+lines.map(({live:l,...x})=>`- ${x.home} - ${x.away} | ${x.key}${x.line===undefined?'':' '+x.line} | мін. ${l.floor.toFixed(2)} | ${l.pin?'Pinnacle':'середня інших контор'} ${l.odds.toFixed(2)} | імовірність ${(l.market*100).toFixed(1)}%${l.market<.5?' (нижче 50%)':''} | ${local(l.at,{dateStyle:'short',timeStyle:'short'})}`).join('\n\n')+'\n'}
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
 try{

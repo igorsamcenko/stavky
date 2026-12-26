@@ -223,3 +223,14 @@ bad();p.tabs[0].onclick();assert.equal(p.E['live-status'].textContent,'')})
 test('кожна ліга сканера має назву',()=>{
 const codes=readFileSync(new URL('./scan.py',import.meta.url),'utf8').match(/^DIV = "([^"]+)"/m)[1].split(' '),names=script.match(/const leagues=\{(.*?)\}/)[1]
 for(const c of codes)assert.match(names,new RegExp('(^|,)'+c+":'[^']+ · [^']+'"))})
+test('азійська фора: назва, свіжа ціна потрібної лінії, повернення в історії',async()=>{
+const ah={...line,key:'AHA',line:.75,p:null},sp=(key,h,a,point,kind='spreads')=>({key,markets:[{key:kind,last_update:'2026-12-26T15:59:00Z',outcomes:[{name:'KAA Gent',price:h,point:-point},{name:'Royal Antwerp',price:a,point}]}]})
+const s={server:{...old,picks:[ah]}}
+let p=await live(()=>reply([event({bookmakers:[sp('pinnacle',1.95,1.95,.75)]})]),s)
+assert.match(p.list,/Фора 2 \(\+0,75\)/);assert.match(p.calls[0].u,/markets=spreads/);assert.match(p.list,/Ціна Pinnacle 1,95/);assert.match(p.list,/від 2,02/)
+p=await live(u=>u.includes('/events/')?reply({...event(),bookmakers:[sp('pinnacle',2,1.9,.75,'alternate_spreads')]}):reply([event({bookmakers:[sp('pinnacle',1.7,2.2,.5)]})]),s)
+assert.match(p.calls[1].u,/markets=alternate_spreads/);assert.match(p.list,/Ціна Pinnacle 1,90/)
+const h=[{...ah,id:'1',odds:1.9,score:'1:0',hit:false,gain:-.5},{...ah,id:'2',odds:1.9,line:1,score:'1:0',hit:false,gain:0},{...ah,id:'3',odds:1.8,line:-1.5,score:'0:2',hit:true,gain:1}]
+const q=await page({server:report({history:h}),tab:2})
+assert.match(q.stats,/\+0,30/);assert.match(q.list,/Програш половини/);assert.match(q.list,/Повернення/);assert.match(q.list,/Фора 2 \(−1,5\)/)
+assert.equal((await page({server:report({picks:[{...ah,line:undefined}]}),tab:1})).bad,true)})
