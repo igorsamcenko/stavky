@@ -411,5 +411,68 @@
     "date": "2026-12-28",
     "seen": "2026-12-27T16:16+02:00",
     "prices": "2026-12-27T12:58+02:00"
+  },
+  "market-v3|EC|2026-12-29|Forest Green|Solihull": {
+    "odds": 1.65,
+    "market": 0.54975725690142,
+    "floor": 1.84,
+    "best": 1.67,
+    "key": "H",
+    "policy": "market-v3",
+    "p": [
+      0.5086309416845375,
+      0.48555089375538885
+    ],
+    "id": "market-v3|EC|2026-12-29|Forest Green|Solihull",
+    "div": "EC",
+    "season": "2627",
+    "home": "Forest Green",
+    "away": "Solihull",
+    "start": "2026-12-29T21:00:00+02:00",
+    "date": "2026-12-29",
+    "seen": "2026-12-28T10:06+02:00",
+    "prices": "2026-12-27T12:58+02:00"
+  },
+  "market-v3|EC|2026-12-29|Boston Utd|Harrogate": {
+    "odds": 1.7,
+    "market": 0.543010752688172,
+    "floor": 1.86,
+    "best": 1.73,
+    "key": ">2.5",
+    "policy": "market-v3",
+    "p": [
+      0.48100793584489304,
+      0.5324196600808807
+    ],
+    "id": "market-v3|EC|2026-12-29|Boston Utd|Harrogate",
+    "div": "EC",
+    "season": "2627",
+    "home": "Boston Utd",
+    "away": "Harrogate",
+    "start": "2026-12-29T21:45:00+02:00",
+    "date": "2026-12-29",
+    "seen": "2026-12-28T10:06+02:00",
+    "prices": "2026-12-27T12:58+02:00"
+  },
+  "market-v3|EC|2026-12-29|Wealdstone|Eastleigh": {
+    "odds": 1.71,
+    "market": 0.5301779822978614,
+    "floor": 1.91,
+    "best": 1.75,
+    "key": "H",
+    "policy": "market-v3",
+    "p": [
+      0.47252399591962424,
+      0.4586638220047003
+    ],
+    "id": "market-v3|EC|2026-12-29|Wealdstone|Eastleigh",
+    "div": "EC",
+    "season": "2627",
+    "home": "Wealdstone",
+    "away": "Eastleigh",
+    "start": "2026-12-29T21:45:00+02:00",
+    "date": "2026-12-29",
+    "seen": "2026-12-28T10:06+02:00",
+    "prices": "2026-12-27T12:58+02:00"
   }
 }
