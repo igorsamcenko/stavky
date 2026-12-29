@@ -554,5 +554,68 @@
     "date": "2026-12-29",
     "seen": "2026-12-28T10:06+02:00",
     "prices": "2026-12-27T12:58+02:00"
+  },
+  "market-v3|E0|2026-12-30|Ipswich|Chelsea": {
+    "odds": 1.61,
+    "market": 0.5848759598512759,
+    "floor": 1.73,
+    "best": 1.67,
+    "key": "A",
+    "policy": "market-v3",
+    "p": [
+      0.46477681251983927,
+      0.39324351950680775
+    ],
+    "id": "market-v3|E0|2026-12-30|Ipswich|Chelsea",
+    "div": "E0",
+    "season": "2627",
+    "home": "Ipswich",
+    "away": "Chelsea",
+    "start": "2026-12-30T22:15:00+02:00",
+    "date": "2026-12-30",
+    "seen": "2026-12-29T16:26+02:00",
+    "prices": "2026-12-29T13:12+02:00"
+  },
+  "market-v3|SC0|2026-12-30|Kilmarnock|Falkirk": {
+    "odds": 1.62,
+    "market": 0.5748031496062992,
+    "floor": 1.76,
+    "best": 1.67,
+    "key": ">2.5",
+    "policy": "market-v3",
+    "p": [
+      0.6460886986330251,
+      0.6308899958577345
+    ],
+    "id": "market-v3|SC0|2026-12-30|Kilmarnock|Falkirk",
+    "div": "SC0",
+    "season": "2627",
+    "home": "Kilmarnock",
+    "away": "Falkirk",
+    "start": "2026-12-30T21:45:00+02:00",
+    "date": "2026-12-30",
+    "seen": "2026-12-29T16:26+02:00",
+    "prices": "2026-12-29T13:12+02:00"
+  },
+  "market-v3|E0|2026-12-30|Crystal Palace|Bournemouth": {
+    "odds": 1.63,
+    "market": 0.5732984293193717,
+    "floor": 1.77,
+    "best": 1.67,
+    "key": ">2.5",
+    "policy": "market-v3",
+    "p": [
+      0.7447980854703018,
+      0.6591835340248482
+    ],
+    "id": "market-v3|E0|2026-12-30|Crystal Palace|Bournemouth",
+    "div": "E0",
+    "season": "2627",
+    "home": "Crystal Palace",
+    "away": "Bournemouth",
+    "start": "2026-12-30T21:30:00+02:00",
+    "date": "2026-12-30",
+    "seen": "2026-12-29T16:26+02:00",
+    "prices": "2026-12-29T13:12+02:00"
   }
 }
