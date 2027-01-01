@@ -641,5 +641,131 @@
     "hit": false,
     "checked": "2026-12-31T16:31+02:00",
     "close": 1.77
+  },
+  "market-v3|E1|2027-01-01|Norwich|Lincoln": {
+    "odds": 1.62,
+    "market": 0.5779334194990743,
+    "floor": 1.75,
+    "best": 1.66,
+    "key": "H",
+    "policy": "market-v3",
+    "p": [
+      0.5407218655962324,
+      0.503160928158368
+    ],
+    "id": "market-v3|E1|2027-01-01|Norwich|Lincoln",
+    "div": "E1",
+    "season": "2627",
+    "home": "Norwich",
+    "away": "Lincoln",
+    "start": "2027-01-01T17:00:00+02:00",
+    "date": "2027-01-01",
+    "seen": "2027-01-01T09:54+02:00",
+    "prices": "2026-12-31T22:54+02:00"
+  },
+  "market-v3|E1|2027-01-01|Bristol City|West Ham": {
+    "odds": 1.64,
+    "market": 0.5713139323562039,
+    "floor": 1.77,
+    "best": 1.67,
+    "key": "A",
+    "policy": "market-v3",
+    "p": [
+      0.7767785956879947,
+      0.6164630392497423
+    ],
+    "id": "market-v3|E1|2027-01-01|Bristol City|West Ham",
+    "div": "E1",
+    "season": "2627",
+    "home": "Bristol City",
+    "away": "West Ham",
+    "start": "2027-01-01T17:00:00+02:00",
+    "date": "2027-01-01",
+    "seen": "2027-01-01T09:54+02:00",
+    "prices": "2026-12-31T22:54+02:00"
+  },
+  "market-v3|E1|2027-01-01|Swansea|Charlton": {
+    "odds": 1.64,
+    "market": 0.5706806282722513,
+    "floor": 1.77,
+    "best": 1.67,
+    "key": ">2.5",
+    "policy": "market-v3",
+    "p": [
+      0.4634320505804603,
+      0.48734508470532684
+    ],
+    "id": "market-v3|E1|2027-01-01|Swansea|Charlton",
+    "div": "E1",
+    "season": "2627",
+    "home": "Swansea",
+    "away": "Charlton",
+    "start": "2027-01-01T17:00:00+02:00",
+    "date": "2027-01-01",
+    "seen": "2027-01-01T09:54+02:00",
+    "prices": "2026-12-31T22:54+02:00"
+  },
+  "market-v3|SP1|2027-01-02|Sociedad|Osasuna": {
+    "odds": 1.62,
+    "market": 0.5797435224871805,
+    "floor": 1.75,
+    "best": 1.67,
+    "key": "H",
+    "policy": "market-v3",
+    "p": [
+      0.5916760111652865,
+      0.5242313081755231
+    ],
+    "id": "market-v3|SP1|2027-01-02|Sociedad|Osasuna",
+    "div": "SP1",
+    "season": "2627",
+    "home": "Sociedad",
+    "away": "Osasuna",
+    "start": "2027-01-02T19:30:00+02:00",
+    "date": "2027-01-02",
+    "seen": "2027-01-01T09:54+02:00",
+    "prices": "2026-12-31T22:54+02:00"
+  },
+  "market-v3|F1|2027-01-02|Monaco|Nice": {
+    "odds": 1.62,
+    "market": 0.577023498694517,
+    "floor": 1.76,
+    "best": 1.67,
+    "key": ">2.5",
+    "policy": "market-v3",
+    "p": [
+      0.43140474874216495,
+      0.4920178575766472
+    ],
+    "id": "market-v3|F1|2027-01-02|Monaco|Nice",
+    "div": "F1",
+    "season": "2627",
+    "home": "Monaco",
+    "away": "Nice",
+    "start": "2027-01-02T22:00:00+02:00",
+    "date": "2027-01-02",
+    "seen": "2027-01-01T09:54+02:00",
+    "prices": "2026-12-31T22:54+02:00"
+  },
+  "market-v3|EC|2027-01-02|Worthing|Kidderminster": {
+    "odds": 1.61,
+    "market": 0.574074074074074,
+    "floor": 1.76,
+    "best": 1.67,
+    "key": ">2.5",
+    "policy": "market-v3",
+    "p": [
+      0.5747172504260407,
+      0.5929324475346841
+    ],
+    "id": "market-v3|EC|2027-01-02|Worthing|Kidderminster",
+    "div": "EC",
+    "season": "2627",
+    "home": "Worthing",
+    "away": "Kidderminster",
+    "start": "2027-01-02T17:00:00+02:00",
+    "date": "2027-01-02",
+    "seen": "2027-01-01T09:54+02:00",
+    "prices": "2026-12-31T22:54+02:00"
   }
 }
