@@ -767,5 +767,68 @@
     "date": "2027-01-02",
     "seen": "2027-01-01T09:54+02:00",
     "prices": "2026-12-31T22:54+02:00"
+  },
+  "market-v3|I1|2027-01-03|Udinese|Atalanta": {
+    "odds": 1.62,
+    "market": 0.5792207792207792,
+    "floor": 1.75,
+    "best": 1.67,
+    "key": ">2.5",
+    "policy": "market-v3",
+    "p": [
+      0.5876077106247375,
+      0.5943200196974363
+    ],
+    "id": "market-v3|I1|2027-01-03|Udinese|Atalanta",
+    "div": "I1",
+    "season": "2627",
+    "home": "Udinese",
+    "away": "Atalanta",
+    "start": "2027-01-03T16:00:00+02:00",
+    "date": "2027-01-03",
+    "seen": "2027-01-02T09:36+02:00",
+    "prices": "2026-12-31T22:54+02:00"
+  },
+  "market-v3|I1|2027-01-03|Parma|Napoli": {
+    "odds": 1.63,
+    "market": 0.5755208333333334,
+    "floor": 1.76,
+    "best": 1.67,
+    "key": ">2.5",
+    "policy": "market-v3",
+    "p": [
+      0.4409571127364219,
+      0.5094837748662496
+    ],
+    "id": "market-v3|I1|2027-01-03|Parma|Napoli",
+    "div": "I1",
+    "season": "2627",
+    "home": "Parma",
+    "away": "Napoli",
+    "start": "2027-01-03T19:00:00+02:00",
+    "date": "2027-01-03",
+    "seen": "2027-01-02T09:36+02:00",
+    "prices": "2026-12-31T22:54+02:00"
+  },
+  "market-v3|E0|2027-01-03|Man City|Tottenham": {
+    "odds": 1.65,
+    "market": 0.5688192031035318,
+    "floor": 1.78,
+    "best": 1.7,
+    "key": "H",
+    "policy": "market-v3",
+    "p": [
+      0.5193603068685912,
+      0.4788582732981327
+    ],
+    "id": "market-v3|E0|2027-01-03|Man City|Tottenham",
+    "div": "E0",
+    "season": "2627",
+    "home": "Man City",
+    "away": "Tottenham",
+    "start": "2027-01-03T18:30:00+02:00",
+    "date": "2027-01-03",
+    "seen": "2027-01-02T09:36+02:00",
+    "prices": "2026-12-31T22:54+02:00"
   }
 }
